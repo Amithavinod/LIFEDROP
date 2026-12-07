@@ -1,0 +1,419 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}LifeDrop | System Admin{% endblock %}</title>
+
+    <!-- Google Font: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 5.3.3 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    
+    <!-- Admin Custom CSS -->
+    <link href="{% static 'css/admin.css' %}" rel="stylesheet">
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="admin-body">
+
+    <!-- Mobile Sidebar Toggle Overlay -->
+    <div class="sidebar-overlay d-lg-none" id="sidebarOverlay"></div>
+
+    <!-- SIDEBAR -->
+    <aside class="admin-sidebar" id="adminSidebar">
+        <a href="{% url 'admin_home' %}" class="admin-sidebar-brand">
+            <i class="bi bi-droplet-fill"></i>
+            <span>LifeDrop</span>
+        </a>
+
+        <ul class="admin-sidebar-menu">
+            <li class="admin-nav-item">
+                <a href="{% url 'admin_home' %}" class="admin-nav-link {% if active_tab == 'dashboard' %}active{% endif %}">
+                    <i class="bi bi-grid"></i>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+            <li class="admin-nav-item">
+                <a href="{% url 'admin_hospitals' %}" class="admin-nav-link {% if active_tab == 'hospitals' %}active{% endif %}">
+                    <i class="bi bi-plus-square"></i>
+                    <span>Hospitals</span>
+                    {% if pending_hospitals_count > 0 %}
+                        <span class="badge rounded-pill bg-danger ms-auto" style="font-size: 0.72rem;">{{ pending_hospitals_count }}</span>
+                    {% endif %}
+                </a>
+            </li>
+            <li class="admin-nav-item">
+                <a href="{% url 'admin_bloodbanks' %}" class="admin-nav-link {% if active_tab == 'bloodbanks' %}active{% endif %}">
+                    <i class="bi bi-building"></i>
+                    <span>Blood Banks</span>
+                    {% if pending_bloodbanks_count > 0 %}
+                        <span class="badge rounded-pill bg-danger ms-auto" style="font-size: 0.72rem;">{{ pending_bloodbanks_count }}</span>
+                    {% endif %}
+                </a>
+            </li>
+            <li class="admin-nav-item">
+                <a href="{% url 'admin_donors' %}" class="admin-nav-link {% if active_tab == 'donors' %}active{% endif %}">
+                    <i class="bi bi-geo-alt"></i>
+                    <span>Donors</span>
+                </a>
+            </li>
+            <li class="admin-nav-item">
+                <a href="{% url 'admin_requests' %}" class="admin-nav-link {% if active_tab == 'requests' %}active{% endif %}">
+                    <i class="bi bi-asterisk"></i>
+                    <span>Blood Requests</span>
+                    {% if pending_requests_count > 0 %}
+                        <span class="badge rounded-pill bg-danger ms-auto" style="font-size: 0.72rem;">{{ pending_requests_count }}</span>
+                    {% endif %}
+                </a>
+            </li>
+            <li class="admin-nav-item">
+                <a href="{% url 'admin_reports' %}" class="admin-nav-link {% if active_tab == 'reports' %}active{% endif %}">
+                    <i class="bi bi-bar-chart-line"></i>
+                    <span>Reports</span>
+                </a>
+            </li>
+            <li class="admin-nav-item">
+                <a href="{% url 'admin_notifications' %}" class="admin-nav-link {% if active_tab == 'notifications' %}active{% endif %}">
+                    <i class="bi bi-bell"></i>
+                    <span>Notifications</span>
+                    {% if pending_hospitals_count|add:pending_bloodbanks_count > 0 %}
+                        <span class="badge rounded-pill bg-danger ms-auto" style="font-size: 0.72rem;">{{ pending_hospitals_count|add:pending_bloodbanks_count }}</span>
+                    {% endif %}
+                </a>
+            </li>
+
+            <li class="admin-sidebar-divider"></li>
+
+            <li class="admin-nav-item">
+                <a href="{% url 'admin_settings' %}" class="admin-nav-link {% if active_tab == 'settings' %}active{% endif %}">
+                    <i class="bi bi-gear"></i>
+                    <span>Settings</span>
+                </a>
+            </li>
+            <li class="admin-nav-item">
+                <a href="{% url 'admin_logout' %}" class="admin-nav-link text-danger">
+                    <i class="bi bi-box-arrow-left text-danger"></i>
+                    <span>Logout</span>
+                </a>
+            </li>
+        </ul>
+
+        <div class="admin-sidebar-footer">
+            <div class="d-flex align-items-center gap-2">
+                <div class="admin-profile-avatar">
+                    <i class="bi bi-shield-lock-fill"></i>
+                </div>
+                <div class="text-truncate">
+                    <div class="fw-semibold text-dark small">Administrator</div>
+                    <div class="text-muted" style="font-size: 0.75rem;">admin@lifedrop.org</div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN WRAPPER -->
+    <div class="admin-main-wrapper">
+        <!-- TOPBAR -->
+        <header class="admin-topbar">
+            <!-- Left: Mobile toggle -->
+            <div class="d-flex align-items-center gap-3">
+                <button class="btn btn-link text-dark p-0 d-lg-none" id="sidebarToggleBtn" type="button">
+                    <i class="bi bi-list fs-4"></i>
+                </button>
+            </div>
+
+            <!-- Right: Help + Profile Dropdown -->
+            <div class="admin-topbar-right">
+                <button class="admin-icon-btn" title="Platform Help & Guides" data-bs-toggle="modal" data-bs-target="#helpGuideModal">
+                    <i class="bi bi-question-circle"></i>
+                </button>
+
+                <div class="dropdown">
+                    <div class="admin-profile-pill dropdown-toggle" id="adminUserDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                        <span class="d-none d-sm-inline">System Admin</span>
+                        <div class="admin-profile-avatar">
+                            <i class="bi bi-person-fill"></i>
+                        </div>
+                    </div>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0" aria-labelledby="adminUserDropdown" style="min-width: 210px; border-radius: 10px; margin-top: 10px;">
+                        <li class="px-3 py-2 border-bottom">
+                            <div class="fw-bold small text-dark">System Admin</div>
+                            <div class="text-muted" style="font-size: 0.75rem;">Super Administrator</div>
+                        </li>
+                        <li><a class="dropdown-item py-2" href="{% url 'admin_settings' %}"><i class="bi bi-person-gear me-2 text-muted"></i> Account Settings</a></li>
+                        <li><a class="dropdown-item py-2" href="{% url 'admin_reports' %}"><i class="bi bi-graph-up-arrow me-2 text-muted"></i> System Analytics</a></li>
+                        <li><hr class="dropdown-divider my-1"></li>
+                        <li><a class="dropdown-item py-2 text-danger" href="{% url 'admin_logout' %}"><i class="bi bi-box-arrow-left me-2"></i> Log Out</a></li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <!-- CONTENT AREA -->
+        <main class="admin-content">
+            <!-- Messages Banner -->
+            {% if messages %}
+                <div class="mb-3">
+                    {% for message in messages %}
+                        <div class="alert alert-{% if message.tags == 'error' %}danger{% elif message.tags == 'success' %}success{% elif message.tags == 'warning' %}warning{% else %}info{% endif %} alert-dismissible fade show shadow-sm" role="alert" style="border-radius: 10px;">
+                            <i class="bi {% if message.tags == 'error' %}bi-exclamation-triangle-fill{% elif message.tags == 'success' %}bi-check-circle-fill{% elif message.tags == 'warning' %}bi-exclamation-circle-fill{% else %}bi-info-circle-fill{% endif %} me-2"></i>
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <!-- Dynamic Live Alert Bar (hidden by default, appears when updates detected) -->
+            <div id="livePageAlertBar" class="alert alert-warning alert-dismissible fade show shadow-sm d-none" role="alert" style="border-radius: 10px;">
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+                    <div>
+                        <i class="bi bi-bell-fill me-2"></i>
+                        <span id="liveAlertText">New facility registration detected!</span>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-dark px-3 py-1" onclick="window.location.reload();" style="border-radius: 6px;">
+                        Refresh Table Now
+                    </button>
+                </div>
+            </div>
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <!-- Live Toast Container for Real-time Notifications -->
+    <div class="live-toast-container" id="liveToastContainer"></div>
+
+    <!-- Help Modal -->
+    <div class="modal fade" id="helpGuideModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow" style="border-radius: 14px;">
+                <div class="modal-header border-bottom-0 pb-0">
+                    <h5 class="modal-title fw-bold text-dark"><i class="bi bi-info-circle-fill text-danger me-2"></i> LifeDrop Admin Oversight Guide</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body py-3">
+                    <p class="text-muted small">Welcome to the LifeDrop Administration Console. Key administrative controls available:</p>
+                    <ul class="list-unstyled small text-secondary d-flex flex-column gap-2 mb-0">
+                        <li><i class="bi bi-check-circle text-success me-2"></i> <strong>Hospitals:</strong> Verify licenses, review addresses, and activate or reject medical institutions. Only verified facilities can log in.</li>
+                        <li><i class="bi bi-check-circle text-success me-2"></i> <strong>Blood Banks:</strong> Oversee verified blood bank facilities and manage inventory sync. Login enabled upon admin acceptance.</li>
+                        <li><i class="bi bi-check-circle text-success me-2"></i> <strong>Donors:</strong> Track registered donors, blood compatibility, and eligibility cycles.</li>
+                        <li><i class="bi bi-check-circle text-success me-2"></i> <strong>Blood Requests:</strong> Real-time oversight on pending, active, and completed transfusions.</li>
+                    </ul>
+                </div>
+                <div class="modal-footer border-top-0 pt-0">
+                    <button type="button" class="btn btn-sm btn-dark px-3" data-bs-dismiss="modal">Got it</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5.3.3 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Sidebar toggle for mobile
+        const sidebar = document.getElementById('adminSidebar');
+        const overlay = document.getElementById('sidebarOverlay');
+        const toggleBtn = document.getElementById('sidebarToggleBtn');
+
+        if (toggleBtn) {
+            toggleBtn.addEventListener('click', () => {
+                sidebar.classList.toggle('show');
+                if (overlay) overlay.classList.toggle('show');
+            });
+        }
+        if (overlay) {
+            overlay.addEventListener('click', () => {
+                sidebar.classList.remove('show');
+                overlay.classList.remove('show');
+            });
+        }
+
+        // Global quick search filter in table rows
+        const globalSearch = document.getElementById('globalAdminSearch');
+        if (globalSearch) {
+            globalSearch.addEventListener('keyup', function() {
+                const term = this.value.toLowerCase().trim();
+                const tableRows = document.querySelectorAll('.table-admin-custom tbody tr');
+                tableRows.forEach(row => {
+                    const rowText = row.innerText.toLowerCase();
+                    row.style.display = rowText.includes(term) ? '' : 'none';
+                });
+            });
+        }
+
+        // =========================================================================
+        // REAL-TIME DASHBOARD ENGINE (Live Polling & Push Notifications)
+        // =========================================================================
+        (function() {
+            let lastHospitalId = null;
+            let lastBloodbankId = null;
+            let lastEmergencyId = null;
+            let lastPendingHospCount = null;
+            let lastPendingBBCount = null;
+            let lastPendingReqCount = null;
+            let isInitialFetch = true;
+
+            const toastContainer = document.getElementById('liveToastContainer');
+            const syncIcon = document.getElementById('syncSpinIcon');
+            const manualSyncBtn = document.getElementById('btnManualSync');
+            const liveAlertBar = document.getElementById('livePageAlertBar');
+            const liveAlertText = document.getElementById('liveAlertText');
+
+            function showToast(title, message, iconClass, linkUrl, linkText, typeClass) {
+                if (!toastContainer) return;
+                const toast = document.createElement('div');
+                toast.className = `live-toast ${typeClass || ''}`;
+                toast.innerHTML = `
+                    <div class="d-flex align-items-start gap-2">
+                        <i class="bi ${iconClass} fs-5 mt-0.5 text-danger"></i>
+                        <div class="flex-grow-1">
+                            <div class="fw-bold small text-dark">${title}</div>
+                            <div class="text-muted small mb-2">${message}</div>
+                            ${linkUrl ? `<a href="${linkUrl}" class="btn btn-sm btn-dark py-0 px-2" style="font-size: 0.75rem; border-radius: 4px;">${linkText || 'View'} &rarr;</a>` : ''}
+                        </div>
+                        <button type="button" class="btn-close ms-2" style="font-size: 0.65rem;" onclick="this.closest('.live-toast').remove()"></button>
+                    </div>
+                `;
+                toastContainer.appendChild(toast);
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    toast.style.transform = 'translateX(100%)';
+                    setTimeout(() => toast.remove(), 400);
+                }, 9000);
+            }
+
+            function updateSidebarBadge(linkSelector, count) {
+                const navLink = document.querySelector(linkSelector);
+                if (!navLink) return;
+                let badge = navLink.querySelector('.badge');
+                if (count > 0) {
+                    if (!badge) {
+                        badge = document.createElement('span');
+                        badge.className = 'badge rounded-pill bg-danger ms-auto';
+                        badge.style.fontSize = '0.72rem';
+                        navLink.appendChild(badge);
+                    }
+                    badge.innerText = count;
+                } else if (badge) {
+                    badge.remove();
+                }
+            }
+
+            function animateValue(elemId, newVal) {
+                const el = document.getElementById(elemId);
+                if (el && el.innerText != newVal) {
+                    el.innerText = newVal;
+                    el.classList.remove('stat-changed');
+                    void el.offsetWidth; // trigger reflow
+                    el.classList.add('stat-changed');
+                }
+            }
+
+            async function fetchLiveUpdates() {
+                if (syncIcon) syncIcon.classList.add('spin-sync');
+                try {
+                    const response = await fetch('/myapp/api/admin/live_stats/');
+                    if (!response.ok) return;
+                    const data = await response.json();
+                    if (!data.success) return;
+
+                    // Update Sidebar badges in real-time
+                    updateSidebarBadge('a[href*="admin_hospitals"]', data.pending_hospitals);
+                    updateSidebarBadge('a[href*="admin_bloodbanks"]', data.pending_bloodbanks);
+                    updateSidebarBadge('a[href*="admin_requests"]', data.pending_requests);
+                    const pendingFacilities = (data.pending_hospitals || 0) + (data.pending_bloodbanks || 0);
+                    updateSidebarBadge('a[href*="admin_notifications"]', pendingFacilities);
+
+                    // Update stat elements on page if they exist
+                    animateValue('statPendingHospitals', data.pending_hospitals);
+                    animateValue('statApprovedHospitals', data.approved_hospitals);
+                    animateValue('statTotalHospitals', data.total_hospitals);
+                    animateValue('statPendingBloodbanks', data.pending_bloodbanks);
+                    animateValue('statTotalBloodbanks', data.total_bloodbanks);
+                    animateValue('statTotalDonors', data.total_donors);
+                    animateValue('statEligibleDonors', data.eligible_donors);
+                    animateValue('statTotalRequests', data.total_requests);
+                    animateValue('statPendingRequests', data.pending_requests);
+                    animateValue('statActiveRequests', data.active_requests);
+                    animateValue('statCompletedRequests', data.completed_requests);
+                    animateValue('statEmergencyCount', data.emergency_count);
+
+                    // Dispatch event for real-time dashboard listeners
+                    window.dispatchEvent(new CustomEvent('adminLiveStatsUpdated', { detail: data }));
+
+                    if (!isInitialFetch) {
+                        // Check for newly registered hospital
+                        if (data.latest_hospital && data.latest_hospital.id !== lastHospitalId) {
+                            showToast(
+                                '🏥 New Hospital Registration!',
+                                `"${data.latest_hospital.name}" submitted licensing (License: ${data.latest_hospital.license}). Awaiting your approval.`,
+                                'bi-hospital-fill',
+                                '/myapp/admin_hospitals/',
+                                'Review & Approve',
+                                'warning'
+                            );
+                            if (window.location.pathname.includes('admin_hospitals') || window.location.pathname.includes('admin_home')) {
+                                if (liveAlertBar && liveAlertText) {
+                                    liveAlertText.innerText = `New Hospital "${data.latest_hospital.name}" just registered and is awaiting approval.`;
+                                    liveAlertBar.classList.remove('d-none');
+                                }
+                            }
+                        }
+
+                        // Check for newly registered blood bank
+                        if (data.latest_bloodbank && data.latest_bloodbank.id !== lastBloodbankId) {
+                            showToast(
+                                '🏦 New Blood Bank Registration!',
+                                `"${data.latest_bloodbank.name}" registered in LifeDrop. Awaiting your approval.`,
+                                'bi-building-fill',
+                                '/myapp/admin_bloodbanks/',
+                                'Review & Approve',
+                                'info'
+                            );
+                            if (window.location.pathname.includes('admin_bloodbanks') || window.location.pathname.includes('admin_home')) {
+                                if (liveAlertBar && liveAlertText) {
+                                    liveAlertText.innerText = `New Blood Bank "${data.latest_bloodbank.name}" just registered and is awaiting approval.`;
+                                    liveAlertBar.classList.remove('d-none');
+                                }
+                            }
+                        }
+                    }
+
+                    // Save state
+                    if (data.latest_hospital) lastHospitalId = data.latest_hospital.id;
+                    if (data.latest_bloodbank) lastBloodbankId = data.latest_bloodbank.id;
+                    lastPendingHospCount = data.pending_hospitals;
+                    lastPendingBBCount = data.pending_bloodbanks;
+                    lastPendingReqCount = data.pending_requests;
+                    isInitialFetch = false;
+
+                } catch (err) {
+                    console.warn('Real-time sync check paused:', err);
+                } finally {
+                    if (syncIcon) setTimeout(() => syncIcon.classList.remove('spin-sync'), 600);
+                }
+            }
+
+            // Manual sync button
+            if (manualSyncBtn) {
+                manualSyncBtn.addEventListener('click', () => {
+                    fetchLiveUpdates();
+                });
+            }
+
+            // Initial fetch + 4 second polling
+            fetchLiveUpdates();
+            setInterval(fetchLiveUpdates, 4000);
+        })();
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

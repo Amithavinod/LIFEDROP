@@ -1,0 +1,395 @@
+{% extends 'admin/admin_base.html' %}
+{% load static %}
+
+{% block title %}LifeDrop | Manage Donors{% endblock %}
+
+{% block content %}
+<!-- Page Header (Screenshot 1 Layout) -->
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+        <h1 class="admin-page-title">Manage Donors & Blood Banks</h1>
+        <p class="admin-page-desc">
+            Oversee the LifeDrop ecosystem. Monitor registered donors, manage blood bank affiliations, and maintain operational integrity.
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        <div class="dropdown">
+            <button class="btn-admin-filter dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="bi bi-funnel"></i> Filters
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 p-2" style="border-radius: 10px; min-width: 180px;">
+                <li><h6 class="dropdown-header text-uppercase text-muted" style="font-size: 0.7rem;">Account Status</h6></li>
+                <li><a class="dropdown-item rounded py-1.5 {% if not selected_status %}active{% endif %}" href="?status=">All Accounts</a></li>
+                <li><a class="dropdown-item rounded py-1.5 {% if selected_status == 'active' %}active{% endif %}" href="?status=active">Active Accounts</a></li>
+                <li><a class="dropdown-item rounded py-1.5 {% if selected_status == 'disabled' or selected_status == 'suspended' %}active{% endif %}" href="?status=disabled">Suspended Accounts</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><h6 class="dropdown-header text-uppercase text-muted" style="font-size: 0.7rem;">Filter by Blood Group</h6></li>
+                <li><a class="dropdown-item rounded py-1.5 {% if not selected_bg %}active{% endif %}" href="?bg=">All Groups</a></li>
+                {% for bg in all_blood_groups %}
+                    <li><a class="dropdown-item rounded py-1.5 {% if selected_bg == bg %}active{% endif %}" href="?bg={{ bg }}">{{ bg }}</a></li>
+                {% endfor %}
+                <li><hr class="dropdown-divider"></li>
+                <li><h6 class="dropdown-header text-uppercase text-muted" style="font-size: 0.7rem;">Medical Eligibility</h6></li>
+                <li><a class="dropdown-item rounded py-1.5 {% if selected_eligibility == 'eligible' %}active{% endif %}" href="?eligibility=eligible">Eligible Donors</a></li>
+                <li><a class="dropdown-item rounded py-1.5 {% if selected_eligibility == 'ineligible' %}active{% endif %}" href="?eligibility=ineligible">Ineligible Donors</a></li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Left Sub-nav pills (Screenshot 1) -->
+    <div class="col-12 col-md-auto">
+        <div class="admin-subnav-box">
+            <a href="{% url 'admin_donors' %}" class="admin-subnav-btn active">
+                Donors
+            </a>
+            <a href="{% url 'admin_bloodbanks' %}" class="admin-subnav-btn">
+                Blood Banks
+            </a>
+        </div>
+    </div>
+
+    <!-- Stat Cards (Screenshot 1: Green Total Donors, Blue Blood Banks) -->
+    <div class="col-12 col-md">
+        <div class="row g-3">
+            <!-- Stat: Total Donors -->
+            <div class="col-12 col-sm-6">
+                <div class="admin-stat-card">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div class="admin-stat-icon" style="background-color: #ecfdf5; color: #10b981; width: 44px; height: 44px; font-size: 1.35rem;">
+                            <i class="bi bi-people-fill"></i>
+                        </div>
+                        <div class="text-end">
+                            <span class="admin-stat-label">TOTAL DONORS</span>
+                            <div class="admin-stat-val text-dark mt-1">{{ total_donors }}</div>
+                        </div>
+                    </div>
+                    <div class="admin-accent-line accent-green mt-3 mb-2"></div>
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-1">
+                        <span class="admin-stat-sub text-success fw-semibold"><i class="bi bi-check-circle-fill me-1"></i>{{ active_donors }} Active</span>
+                        <span class="admin-stat-sub text-secondary fw-semibold"><i class="bi bi-slash-circle me-1"></i>{{ disabled_donors }} Suspended</span>
+                        <span class="admin-stat-sub text-primary fw-semibold"><i class="bi bi-droplet-half me-1"></i>{{ eligible_donors }} Eligible</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stat: Blood Banks -->
+            <div class="col-12 col-sm-6">
+                <div class="admin-stat-card">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div class="admin-stat-icon" style="background-color: #eff6ff; color: #2563eb; width: 44px; height: 44px; font-size: 1.35rem;">
+                            <i class="bi bi-bank2"></i>
+                        </div>
+                        <div class="text-end">
+                            <span class="admin-stat-label">BLOOD BANKS</span>
+                            <div class="admin-stat-val text-dark mt-1">{{ total_bloodbanks }}</div>
+                        </div>
+                    </div>
+                    <div class="admin-accent-line accent-blue mt-3"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Table Card: Registered Donors -->
+<div class="admin-table-card">
+    <div class="admin-table-header flex-wrap gap-3">
+        <div class="d-flex align-items-center gap-3">
+            <h5 class="admin-table-title mb-0">Registered Donors</h5>
+            <span class="admin-table-badge-count">Showing {{ donors|length }} entries</span>
+        </div>
+        <!-- Filter Pills: Status & Eligibility -->
+        <div class="d-flex flex-wrap gap-2 ms-auto align-items-center">
+            <!-- Account Status Filter -->
+            <div class="btn-group btn-group-sm" role="group" aria-label="Account status filter">
+                <a href="{% url 'admin_donors' %}" 
+                   class="btn {% if not selected_status %}btn-dark{% else %}btn-outline-secondary{% endif %}" 
+                   style="border-radius: 6px 0 0 6px; font-size: 0.78rem;">
+                    All ({{ total_donors }})
+                </a>
+                <a href="{% url 'admin_donors' %}?status=active" 
+                   class="btn {% if selected_status == 'active' %}btn-success{% else %}btn-outline-secondary{% endif %}" 
+                   style="font-size: 0.78rem;">
+                    Active ({{ active_donors }})
+                </a>
+                <a href="{% url 'admin_donors' %}?status=disabled" 
+                   class="btn {% if selected_status == 'disabled' or selected_status == 'suspended' %}btn-secondary text-white{% else %}btn-outline-secondary{% endif %}" 
+                   style="border-radius: 0 6px 6px 0; font-size: 0.78rem;">
+                    Suspended ({{ disabled_donors }})
+                </a>
+            </div>
+            <!-- Eligibility Filter -->
+            <div class="btn-group btn-group-sm" role="group" aria-label="Eligibility filter">
+                <a href="{% url 'admin_donors' %}?eligibility=eligible" 
+                   class="btn {% if selected_eligibility == 'eligible' %}btn-primary{% else %}btn-outline-secondary{% endif %}" 
+                   style="border-radius: 6px 0 0 6px; font-size: 0.78rem;">
+                    Eligible ({{ eligible_donors }})
+                </a>
+                <a href="{% url 'admin_donors' %}?eligibility=ineligible" 
+                   class="btn {% if selected_eligibility == 'ineligible' %}btn-danger{% else %}btn-outline-secondary{% endif %}" 
+                   style="border-radius: 0 6px 6px 0; font-size: 0.78rem;">
+                    Ineligible ({{ ineligible_donors }})
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table-admin-custom">
+            <thead>
+                <tr>
+                    <th>DONOR ID</th>
+                    <th>FULL NAME</th>
+                    <th>BLOOD GROUP</th>
+                    <th>LOCATION / ADDRESS</th>
+                    <th>LAST DONATION</th>
+                    <th>ACCOUNT STATUS</th>
+                    <th>MEDICAL ELIGIBILITY</th>
+                    <th class="text-end">ACTIONS</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for d in donors %}
+                <tr>
+                    <!-- Donor ID -->
+                    <td>
+                        <span class="fw-semibold text-secondary">DN-{{ d.id|stringformat:"04d" }}</span>
+                    </td>
+
+                    <!-- Full Name + Avatar -->
+                    <td>
+                        <div class="d-flex align-items-center">
+                            <div class="hospital-avatar-box" style="background-color: #ecfdf5; color: #059669;">
+                                <i class="bi bi-person"></i>
+                            </div>
+                            <div>
+                                <div class="fw-bold text-dark">{{ d.USER.name }}</div>
+                                {% if d.calculated_age %}
+                                    <span class="badge bg-light text-dark border mt-1" style="font-size: 0.7rem;">{{ d.calculated_age }} yrs</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Blood Group -->
+                    <td>
+                        <span class="blood-group-tag">{{ d.blood_group }}</span>
+                    </td>
+
+                    <!-- Location -->
+                    <td>
+                        <span class="text-muted text-truncate d-inline-block" style="max-width: 220px;" title="{{ d.address }}">{{ d.address }}</span>
+                    </td>
+
+                    <!-- Last Donation Date -->
+                    <td>
+                        {% if d.last_donation_date %}
+                            <div class="fw-semibold text-dark small">{{ d.last_donation_date }}</div>
+                        {% else %}
+                            <span class="badge bg-light text-secondary border small">Never Donated</span>
+                        {% endif %}
+                    </td>
+
+                    <!-- Account Status -->
+                    <td>
+                        {% if d.is_disabled %}
+                            <span class="status-pill status-suspended" title="Account is suspended by administrator">
+                                • Suspended
+                            </span>
+                        {% else %}
+                            <span class="status-pill status-active" title="Account is active">
+                                • Active
+                            </span>
+                        {% endif %}
+                    </td>
+
+                    <!-- Medical Eligibility Status -->
+                    <td>
+                        {% if d.is_eligible or d.eligibility_status|lower == 'eligible' %}
+                            <span class="status-pill status-active">• Eligible</span>
+                        {% else %}
+                            <span class="status-pill status-rejected">• Ineligible</span>
+                        {% endif %}
+                    </td>
+
+                    <!-- Actions (Screenshot 1 / Blood Bank Style: Eye view, Edit pencil, Slash/Ban) -->
+                    <td class="text-end">
+                        <div class="d-inline-flex align-items-center gap-1">
+                            <!-- View Details Modal Trigger -->
+                            <button type="button" 
+                                    class="admin-icon-action" 
+                                    title="View Donor Profile"
+                                    data-bs-toggle="modal" 
+                                    data-bs-target="#viewDonorModal{{ d.id }}">
+                                <i class="bi bi-eye"></i>
+                            </button>
+
+                            <!-- Edit/Status Action Modal Trigger -->
+                            <button type="button" 
+                                    class="admin-icon-action" 
+                                    title="Edit Donor"
+                                    data-bs-toggle="modal" 
+                                    data-bs-target="#editDonorModal{{ d.id }}">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+
+                            <!-- Toggle Status / Ban form -->
+                            <form method="POST" action="{% url 'admin_donors' %}" class="d-inline">
+                                {% csrf_token %}
+                                <input type="hidden" name="donor_id" value="{{ d.id }}">
+                                <input type="hidden" name="action" value="toggle_status">
+                                <button type="submit" 
+                                        class="admin-icon-action danger" 
+                                        title="{% if not d.is_disabled %}Suspend / Deactivate{% else %}Activate{% endif %}"
+                                        onclick="return confirm('Change status for this Donor?');">
+                                    <i class="bi bi-slash-circle"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+
+                <!-- View Donor Modal -->
+                <div class="modal fade" id="viewDonorModal{{ d.id }}" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content border-0 shadow" style="border-radius: 14px;">
+                            <div class="modal-header border-bottom pb-3">
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="hospital-avatar-box mb-0" style="background-color: #ecfdf5; color: #059669;">
+                                        <i class="bi bi-person"></i>
+                                    </div>
+                                    <div>
+                                        <h5 class="modal-title fw-bold text-dark mb-0">{{ d.USER.name }}</h5>
+                                        <span class="text-muted small">Blood Group: <strong class="text-danger">{{ d.blood_group }}</strong> | ID: DN-{{ d.id|stringformat:"04d" }}</span>
+                                    </div>
+                                </div>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body py-3">
+                                <div class="row g-3">
+                                    <div class="col-6">
+                                        <label class="text-muted small text-uppercase fw-bold">Account Status</label>
+                                        <div>
+                                            {% if d.is_disabled %}
+                                                <span class="status-pill status-suspended">• Suspended</span>
+                                            {% else %}
+                                                <span class="status-pill status-active">• Active</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="text-muted small text-uppercase fw-bold">Medical Eligibility</label>
+                                        <div>
+                                            {% if d.is_eligible or d.eligibility_status|lower == 'eligible' %}
+                                                <span class="status-pill status-active">• Eligible</span>
+                                            {% else %}
+                                                <span class="status-pill status-rejected">• Temporarily Ineligible</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="text-muted small text-uppercase fw-bold">Date of Birth / Age</label>
+                                        <div class="fw-semibold text-dark">
+                                            {{ d.dob|default:"Not specified" }}
+                                            {% if d.calculated_age %}<span class="badge bg-light text-dark border ms-1">{{ d.calculated_age }} yrs</span>{% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="text-muted small text-uppercase fw-bold">Phone Number</label>
+                                        <div class="fw-semibold text-dark">{{ d.USER.phone }}</div>
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="text-muted small text-uppercase fw-bold">Email Address</label>
+                                        <div class="fw-semibold text-dark">{{ d.USER.email }}</div>
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="text-muted small text-uppercase fw-bold">Last Recorded Donation</label>
+                                        <div class="fw-semibold text-dark">{{ d.last_donation_date|default:"No prior donation recorded" }}</div>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="text-muted small text-uppercase fw-bold">Residential Address</label>
+                                        <div class="p-2 bg-light rounded text-dark small">{{ d.address }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-footer border-top pt-2">
+                                {% if d.is_disabled %}
+                                    <form method="POST" action="{% url 'admin_donors' %}" class="me-auto">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="donor_id" value="{{ d.id }}">
+                                        <input type="hidden" name="action" value="approve">
+                                        <button type="submit" class="btn-admin-approve">Verify & Activate</button>
+                                    </form>
+                                {% endif %}
+                                <form method="POST" action="{% url 'admin_donors' %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="donor_id" value="{{ d.id }}">
+                                    <input type="hidden" name="action" value="toggle_eligibility">
+                                    <button type="submit" class="btn btn-outline-secondary btn-sm">
+                                        Toggle Medical Status
+                                    </button>
+                                </form>
+                                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Edit Donor Modal (Blood Bank Style) -->
+                <div class="modal fade" id="editDonorModal{{ d.id }}" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content border-0 shadow" style="border-radius: 14px;">
+                            <div class="modal-header border-bottom pb-3">
+                                <h5 class="modal-title fw-bold text-dark mb-0">Manage Donor Status</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <form method="POST" action="{% url 'admin_donors' %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="donor_id" value="{{ d.id }}">
+                                <div class="modal-body py-3">
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-bold">Donor Full Name</label>
+                                        <input type="text" class="form-control" value="{{ d.USER.name }}" readonly>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-bold">Select Action / Status</label>
+                                        <select name="action" class="form-select">
+                                            <option value="approve" {% if not d.is_disabled %}selected{% endif %}>Approve / Set Active</option>
+                                            <option value="pending" {% if d.status == 'pending' %}selected{% endif %}>Mark Pending Review</option>
+                                            <option value="reject" {% if d.is_disabled %}selected{% endif %}>Reject / Suspend Account</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="modal-footer border-top pt-2">
+                                    <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                    <button type="submit" class="btn btn-sm btn-danger px-3">Update Status</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="text-center py-5 text-muted">
+                        <i class="bi bi-people fs-1 d-block mb-2 text-secondary"></i>
+                        No donor records found.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination Footer -->
+    <div class="admin-pagination-box">
+        <span>Showing 1 to {{ donors|length }} of {{ total_donors }} entries</span>
+        <div class="d-flex gap-1">
+            <span class="admin-page-btn"><i class="bi bi-chevron-left"></i></span>
+            <span class="admin-page-btn active">1</span>
+            <span class="admin-page-btn"><i class="bi bi-chevron-right"></i></span>
+        </div>
+    </div>
+</div>
+{% endblock %}

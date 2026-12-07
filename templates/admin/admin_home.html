@@ -1,0 +1,548 @@
+{% extends 'admin/admin_base.html' %}
+{% load static %}
+
+{% block title %}LifeDrop | Administrator Dashboard{% endblock %}
+
+{% block content %}
+<!-- Welcome & Overview Banner -->
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <div class="admin-breadcrumb-tag">
+            <i class="bi bi-shield-check"></i> EXECUTIVE DASHBOARD
+        </div>
+        <h1 class="admin-page-title">LifeDrop System Administration</h1>
+        <p class="admin-page-desc mb-0">
+            Real-time operational command center. Monitor healthcare institutions, blood reserves, donor activity, and urgent transfusion requests.
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'admin_requests' %}" class="btn-admin-filter">
+            <i class="bi bi-droplet-half text-danger"></i> Monitor Requests
+        </a>
+        <a href="{% url 'admin_hospitals' %}" class="btn-admin-approve text-white text-decoration-none">
+            <i class="bi bi-plus-circle me-1"></i> Verify Facilities
+        </a>
+    </div>
+</div>
+
+<!-- Top KPI Stat Cards -->
+<div class="row g-3 mb-4">
+    <!-- Hospitals -->
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="admin-stat-card">
+            <div class="admin-stat-top">
+                <span class="admin-stat-label">Hospitals</span>
+                <div class="admin-stat-icon" style="background-color: #fef2f2; color: #dc2626;">
+                    <i class="bi bi-hospital"></i>
+                </div>
+            </div>
+            <div class="admin-stat-val" id="statTotalHospitals">{{ total_hospitals }}</div>
+            <div>
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="admin-stat-sub text-danger fw-semibold"><span id="statPendingHospitals">{{ pending_hospitals }}</span> Pending</span>
+                    <a href="{% url 'admin_hospitals' %}" class="small text-decoration-none">Manage &rarr;</a>
+                </div>
+                <div class="admin-accent-line accent-red"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Blood Banks -->
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="admin-stat-card">
+            <div class="admin-stat-top">
+                <span class="admin-stat-label">Blood Banks</span>
+                <div class="admin-stat-icon" style="background-color: #eff6ff; color: #2563eb;">
+                    <i class="bi bi-bank2"></i>
+                </div>
+            </div>
+            <div class="admin-stat-val" id="statTotalBloodbanks">{{ total_bloodbanks }}</div>
+            <div>
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="admin-stat-sub text-primary fw-semibold"><span id="statPendingBloodbanks">{{ pending_bloodbanks }}</span> Pending</span>
+                    <a href="{% url 'admin_bloodbanks' %}" class="small text-decoration-none">Manage &rarr;</a>
+                </div>
+                <div class="admin-accent-line accent-blue"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Total Donors -->
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="admin-stat-card">
+            <div class="admin-stat-top">
+                <span class="admin-stat-label">Registered Donors</span>
+                <div class="admin-stat-icon" style="background-color: #ecfdf5; color: #10b981;">
+                    <i class="bi bi-people-fill"></i>
+                </div>
+            </div>
+            <div class="admin-stat-val" id="statTotalDonors">{{ total_donors }}</div>
+            <div>
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="admin-stat-sub text-success fw-semibold"><span id="statEligibleDonors">{{ eligible_donors }}</span> Eligible</span>
+                    <a href="{% url 'admin_donors' %}" class="small text-decoration-none">View All &rarr;</a>
+                </div>
+                <div class="admin-accent-line accent-green"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Requests -->
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="admin-stat-card">
+            <div class="admin-stat-top">
+                <span class="admin-stat-label">Blood Requests</span>
+                <div class="admin-stat-icon" style="background-color: #fffbeb; color: #d97706;">
+                    <i class="bi bi-asterisk"></i>
+                </div>
+            </div>
+            <div class="admin-stat-val" id="statTotalRequests">{{ total_requests }}</div>
+            <div>
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="admin-stat-sub text-warning fw-bold"><span id="statEmergencyCount">{{ emergency_count }}</span> Emergencies</span>
+                    <a href="{% url 'admin_requests' %}" class="small text-decoration-none">Oversight &rarr;</a>
+                </div>
+                <div class="admin-accent-line accent-amber"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Left Column: Pending Action Queues & Recent Requests -->
+    <div class="col-12 col-lg-8">
+        
+        <!-- Pending Verification Queue -->
+        <div class="admin-table-card mb-4">
+            <div class="admin-table-header">
+                <div>
+                    <h5 class="admin-table-title">Pending Facility Approvals</h5>
+                    <span class="text-muted small">Medical facilities awaiting accreditation before network access</span>
+                </div>
+                <a href="{% url 'admin_hospitals' %}" class="btn btn-sm btn-outline-danger" style="border-radius: 6px;">
+                    View All Queue
+                </a>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table-admin-custom">
+                    <thead>
+                        <tr>
+                            <th>FACILITY NAME</th>
+                            <th>TYPE</th>
+                            <th>LICENSE</th>
+                            <th>CONTACT</th>
+                            <th class="text-end">QUICK ACTION</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pendingFacilitiesTableBody">
+                        {% for h in pending_hospitals_list %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="hospital-avatar-box">
+                                        <i class="bi bi-hospital"></i>
+                                    </div>
+                                    <div class="fw-bold text-dark">{{ h.hospital_name }}</div>
+                                </div>
+                            </td>
+                            <td><span class="badge bg-light text-dark border">Hospital</span></td>
+                            <td><span class="fw-semibold text-secondary">{{ h.license_number }}</span></td>
+                            <td><span class="text-muted small">{{ h.phone }}</span></td>
+                            <td class="text-end">
+                                <form method="POST" action="{% url 'admin_hospitals' %}" class="d-inline" onsubmit="return handleQuickAction(event, this);">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="hospital_id" value="{{ h.id }}">
+                                    <input type="hidden" name="action" value="approve">
+                                    <button type="submit" class="btn-admin-approve btn-sm py-1">Approve</button>
+                                </form>
+                                <form method="POST" action="{% url 'admin_hospitals' %}" class="d-inline" onsubmit="return handleQuickAction(event, this);">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="hospital_id" value="{{ h.id }}">
+                                    <input type="hidden" name="action" value="reject">
+                                    <button type="submit" class="btn-admin-reject btn-sm py-1">Reject</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+
+                        {% for bb in pending_bloodbanks_list %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="bloodbank-avatar-box">
+                                        <i class="bi bi-bank2"></i>
+                                    </div>
+                                    <div class="fw-bold text-dark">{{ bb.blood_bank_name }}</div>
+                                </div>
+                            </td>
+                            <td><span class="badge bg-primary-subtle text-primary border">Blood Bank</span></td>
+                            <td><span class="fw-semibold text-secondary">{{ bb.license_number }}</span></td>
+                            <td><span class="text-muted small">{{ bb.phone }}</span></td>
+                            <td class="text-end">
+                                <form method="POST" action="{% url 'admin_bloodbanks' %}" class="d-inline" onsubmit="return handleQuickAction(event, this);">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="blood_bank_id" value="{{ bb.id }}">
+                                    <input type="hidden" name="action" value="approve">
+                                    <button type="submit" class="btn-admin-approve btn-sm py-1">Approve</button>
+                                </form>
+                                <form method="POST" action="{% url 'admin_bloodbanks' %}" class="d-inline" onsubmit="return handleQuickAction(event, this);">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="blood_bank_id" value="{{ bb.id }}">
+                                    <input type="hidden" name="action" value="reject">
+                                    <button type="submit" class="btn-admin-reject btn-sm py-1">Reject</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+
+                        {% if not pending_hospitals_list and not pending_bloodbanks_list %}
+                        <tr>
+                            <td colspan="5" class="text-center py-4 text-muted">
+                                <i class="bi bi-check-circle-fill text-success fs-3 d-block mb-1"></i>
+                                All facility registrations are up to date! No pending approvals.
+                            </td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Recent Blood Requests Stream -->
+        <div class="admin-table-card">
+            <div class="admin-table-header">
+                <div>
+                    <h5 class="admin-table-title">Recent Blood Requests</h5>
+                    <span class="text-muted small">Live stream of incoming clinical and emergency requests</span>
+                </div>
+                <a href="{% url 'admin_requests' %}" class="btn-admin-filter btn-sm">
+                    View All <span id="viewAllRequestsCount">{{ total_requests }}</span> Requests
+                </a>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table-admin-custom">
+                    <thead>
+                        <tr>
+                            <th>REQ ID</th>
+                            <th>PATIENT</th>
+                            <th>HOSPITAL</th>
+                            <th>GROUP</th>
+                            <th>UNITS</th>
+                            <th>STATUS</th>
+                            <th class="text-end">ACTION</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recentRequestsTableBody">
+                        {% for r in recent_requests %}
+                        <tr>
+                            <td>
+                                <span class="req-id-tag">REQ{{ r.id|stringformat:"04d" }}</span>
+                                {% if r.emergency == 'yes' %}
+                                    <span class="badge bg-danger ms-1" style="font-size: 0.65rem;">URGENT</span>
+                                {% endif %}
+                            </td>
+                            <td><span class="fw-semibold text-dark">{{ r.patient_name|default:r.PATIENT.name }}</span></td>
+                            <td><span class="text-muted small">{{ r.HOSPITAL.hospital_name }}</span></td>
+                            <td><span class="blood-group-tag">{{ r.blood_group }}</span></td>
+                            <td><span class="text-secondary small">{{ r.units_required }}</span></td>
+                            <td>
+                                {% if r.request_status|lower == 'pending' %}
+                                    <span class="status-pill status-pending">• Pending</span>
+                                {% elif r.request_status|lower == 'active' or r.request_status|lower == 'approved' or r.request_status|lower == 'dispatched' %}
+                                    <span class="status-pill status-active">• Active</span>
+                                {% elif r.request_status|lower == 'completed' %}
+                                    <span class="status-pill status-completed">• Completed</span>
+                                {% elif r.request_status|lower == 'rejected' %}
+                                    <span class="status-pill status-rejected">• Rejected</span>
+                                {% elif 'time' in r.request_status|lower or 'expire' in r.request_status|lower %}
+                                    <span class="status-pill status-timedout">• Timed Out</span>
+                                {% else %}
+                                    <span class="status-pill status-completed">• {{ r.request_status|capfirst }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                <a href="{% url 'admin_requests' %}" class="admin-icon-action" title="View details in Requests Monitor">
+                                    <i class="bi bi-arrow-right-circle"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center py-4 text-muted">No blood requests recorded yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column: Blood Inventory Stock Level & Quick Shortcuts -->
+    <div class="col-12 col-lg-4">
+        <!-- Aggregated Blood Inventory Monitor -->
+        <div class="admin-table-card mb-4 p-3">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="fw-bold text-dark mb-0">
+                    <i class="bi bi-droplet-fill text-danger me-1"></i> Network Blood Reserves
+                </h6>
+                <span class="badge bg-light text-muted border">Live Stock</span>
+            </div>
+            <p class="text-muted small mb-3">Total units aggregated across all verified blood banks in the LifeDrop network.</p>
+
+            <div class="d-flex flex-column gap-2" id="inventoryReservesContainer">
+                {% for item in inventory_summary %}
+                <div class="p-2 border rounded d-flex align-items-center justify-content-between bg-light">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="blood-group-tag fs-6">{{ item.group }}</span>
+                        <span class="text-muted small">Reserves</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="fw-bold text-dark">{{ item.units }} Units</span>
+                        <span class="badge {% if item.units > 20 %}bg-success{% elif item.units > 5 %}bg-warning text-dark{% else %}bg-danger{% endif %} rounded-pill" style="font-size: 0.65rem;">
+                            {% if item.units > 20 %}STABLE{% elif item.units > 5 %}MODERATE{% else %}LOW{% endif %}
+                        </span>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="text-muted text-center py-3 small">No inventory recorded yet.</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- System Quick Links -->
+        <!--<div class="admin-table-card p-3">
+            <h6 class="fw-bold text-dark mb-3">
+                <i class="bi bi-lightning-charge-fill text-warning me-1"></i> Quick Management Portals
+            </h6>
+            <div class="d-grid gap-2">
+                <a href="{% url 'admin_hospitals' %}" class="btn btn-outline-dark btn-sm text-start py-2 px-3 d-flex align-items-center justify-content-between">
+                    <span><i class="bi bi-hospital me-2 text-danger"></i> Pending Hospitals</span>
+                    <span class="badge bg-danger" id="quickPendingHospitalsBadge">{{ pending_hospitals }}</span>
+                </a>
+                <a href="{% url 'admin_bloodbanks' %}" class="btn btn-outline-dark btn-sm text-start py-2 px-3 d-flex align-items-center justify-content-between">
+                    <span><i class="bi bi-building me-2 text-primary"></i> Blood Bank Affiliations</span>
+                    <span class="badge bg-primary" id="quickTotalBloodbanksBadge">{{ total_bloodbanks }}</span>
+                </a>
+                <a href="{% url 'admin_donors' %}" class="btn btn-outline-dark btn-sm text-start py-2 px-3 d-flex align-items-center justify-content-between">
+                    <span><i class="bi bi-people me-2 text-success"></i> Registered Donors</span>
+                    <span class="badge bg-success" id="quickTotalDonorsBadge">{{ total_donors }}</span>
+                </a>
+                <a href="{% url 'admin_requests' %}" class="btn btn-outline-dark btn-sm text-start py-2 px-3 d-flex align-items-center justify-content-between">
+                    <span><i class="bi bi-asterisk me-2 text-danger"></i> Blood Requests Monitor</span>
+                    <span class="badge bg-dark" id="quickTotalRequestsBadge">{{ total_requests }}</span>
+                </a>
+                <a href="{% url 'admin_reports' %}" class="btn btn-outline-dark btn-sm text-start py-2 px-3 d-flex align-items-center justify-content-between">
+                    <span><i class="bi bi-bar-chart-line me-2 text-info"></i> Analytics & Reports</span>
+                    <i class="bi bi-chevron-right text-muted small"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>-->
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const csrfToken = '{{ csrf_token }}';
+
+    function escapeHtml(text) {
+        if (!text) return '';
+        const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+        return String(text).replace(/[&<>"']/g, m => map[m]);
+    }
+
+    async function handleQuickAction(e, form) {
+        e.preventDefault();
+        const formData = new FormData(form);
+        const actionBtn = form.querySelector('button[type="submit"]');
+        const origText = actionBtn ? actionBtn.innerHTML : '';
+        if (actionBtn) {
+            actionBtn.disabled = true;
+            actionBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status"></span>';
+        }
+
+        try {
+            const resp = await fetch(form.action, {
+                method: 'POST',
+                body: formData,
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            });
+            if (resp.ok) {
+                // Instantly re-fetch live stats to update tables in real time
+                if (typeof fetchLiveUpdates === 'function') {
+                    fetchLiveUpdates();
+                } else {
+                    window.location.reload();
+                }
+            } else {
+                form.submit();
+            }
+        } catch (err) {
+            form.submit();
+        }
+        return false;
+    }
+
+    // Real-time dashboard update listener
+    window.addEventListener('adminLiveStatsUpdated', function(e) {
+        const data = e.detail;
+        if (!data) return;
+
+        // 1. Update quick badges & secondary counts
+        const quickPendingHosp = document.getElementById('quickPendingHospitalsBadge');
+        if (quickPendingHosp && data.pending_hospitals !== undefined) quickPendingHosp.innerText = data.pending_hospitals;
+
+        const quickTotalBB = document.getElementById('quickTotalBloodbanksBadge');
+        if (quickTotalBB && data.total_bloodbanks !== undefined) quickTotalBB.innerText = data.total_bloodbanks;
+
+        const quickTotalDonors = document.getElementById('quickTotalDonorsBadge');
+        if (quickTotalDonors && data.total_donors !== undefined) quickTotalDonors.innerText = data.total_donors;
+
+        const quickTotalReq = document.getElementById('quickTotalRequestsBadge');
+        if (quickTotalReq && data.total_requests !== undefined) quickTotalReq.innerText = data.total_requests;
+
+        const viewAllReq = document.getElementById('viewAllRequestsCount');
+        if (viewAllReq && data.total_requests !== undefined) viewAllReq.innerText = data.total_requests;
+
+        // 2. Real-time update: Pending Facility Approvals Table
+        const pendingBody = document.getElementById('pendingFacilitiesTableBody');
+        if (pendingBody && data.pending_facilities !== undefined) {
+            if (data.pending_facilities.length === 0) {
+                pendingBody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="text-center py-4 text-muted">
+                            <i class="bi bi-check-circle-fill text-success fs-3 d-block mb-1"></i>
+                            All facility registrations are up to date! No pending approvals.
+                        </td>
+                    </tr>
+                `;
+            } else {
+                pendingBody.innerHTML = data.pending_facilities.map(f => {
+                    const isHosp = f.type === 'hospital';
+                    const actionUrl = isHosp ? "{% url 'admin_hospitals' %}" : "{% url 'admin_bloodbanks' %}";
+                    const idField = isHosp ? 'hospital_id' : 'blood_bank_id';
+                    const iconClass = isHosp ? 'bi-hospital' : 'bi-bank2';
+                    const avatarClass = isHosp ? 'hospital-avatar-box' : 'bloodbank-avatar-box';
+                    const badgeClass = isHosp ? 'bg-light text-dark border' : 'bg-primary-subtle text-primary border';
+
+                    return `
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="${avatarClass}">
+                                        <i class="bi ${iconClass}"></i>
+                                    </div>
+                                    <div class="fw-bold text-dark">${escapeHtml(f.name)}</div>
+                                </div>
+                            </td>
+                            <td><span class="badge ${badgeClass}">${escapeHtml(f.type_label)}</span></td>
+                            <td><span class="fw-semibold text-secondary">${escapeHtml(f.license)}</span></td>
+                            <td><span class="text-muted small">${escapeHtml(f.phone)}</span></td>
+                            <td class="text-end">
+                                <form method="POST" action="${actionUrl}" class="d-inline" onsubmit="return handleQuickAction(event, this);">
+                                    <input type="hidden" name="csrfmiddlewaretoken" value="${csrfToken}">
+                                    <input type="hidden" name="${idField}" value="${f.id}">
+                                    <input type="hidden" name="action" value="approve">
+                                    <button type="submit" class="btn-admin-approve btn-sm py-1">Approve</button>
+                                </form>
+                                <form method="POST" action="${actionUrl}" class="d-inline" onsubmit="return handleQuickAction(event, this);">
+                                    <input type="hidden" name="csrfmiddlewaretoken" value="${csrfToken}">
+                                    <input type="hidden" name="${idField}" value="${f.id}">
+                                    <input type="hidden" name="action" value="reject">
+                                    <button type="submit" class="btn-admin-reject btn-sm py-1">Reject</button>
+                                </form>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+        }
+
+        // 3. Real-time update: Recent Blood Requests Table
+        const reqBody = document.getElementById('recentRequestsTableBody');
+        if (reqBody && data.recent_requests !== undefined) {
+            if (data.recent_requests.length === 0) {
+                reqBody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="text-center py-4 text-muted">No blood requests recorded yet.</td>
+                    </tr>
+                `;
+            } else {
+                reqBody.innerHTML = data.recent_requests.map(r => {
+                    const urgentBadge = r.emergency ? '<span class="badge bg-danger ms-1" style="font-size: 0.65rem;">URGENT</span>' : '';
+                    let statusPill = '';
+                    const st = (r.status || '').toLowerCase();
+                    if (st === 'pending') {
+                        statusPill = '<span class="status-pill status-pending">• Pending</span>';
+                    } else if (st === 'active' || st === 'approved' || st === 'dispatched') {
+                        statusPill = '<span class="status-pill status-active">• Active</span>';
+                    } else if (st === 'completed') {
+                        statusPill = '<span class="status-pill status-completed">• Completed</span>';
+                    } else if (st === 'rejected') {
+                        statusPill = '<span class="status-pill status-rejected">• Rejected</span>';
+                    } else if (st.includes('time') || st.includes('expire')) {
+                        statusPill = '<span class="status-pill status-timedout">• Timed Out</span>';
+                    } else {
+                        statusPill = `<span class="status-pill status-completed">• ${escapeHtml(r.status)}</span>`;
+                    }
+
+                    return `
+                        <tr>
+                            <td>
+                                <span class="req-id-tag">${escapeHtml(r.code)}</span>
+                                ${urgentBadge}
+                            </td>
+                            <td><span class="fw-semibold text-dark">${escapeHtml(r.patient_name)}</span></td>
+                            <td><span class="text-muted small">${escapeHtml(r.hospital_name)}</span></td>
+                            <td><span class="blood-group-tag">${escapeHtml(r.blood_group)}</span></td>
+                            <td><span class="text-secondary small">${escapeHtml(r.units)}</span></td>
+                            <td>${statusPill}</td>
+                            <td class="text-end">
+                                <a href="{% url 'admin_requests' %}" class="admin-icon-action" title="View details in Requests Monitor">
+                                    <i class="bi bi-arrow-right-circle"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+        }
+
+        // 4. Real-time update: Network Blood Reserves
+        const invContainer = document.getElementById('inventoryReservesContainer');
+        if (invContainer && data.inventory_summary !== undefined) {
+            if (data.inventory_summary.length === 0) {
+                invContainer.innerHTML = '<div class="text-muted text-center py-3 small">No inventory recorded yet.</div>';
+            } else {
+                invContainer.innerHTML = data.inventory_summary.map(item => {
+                    const units = parseInt(item.units) || 0;
+                    let badgeClass = 'bg-danger';
+                    let badgeText = 'LOW';
+                    if (units > 20) {
+                        badgeClass = 'bg-success';
+                        badgeText = 'STABLE';
+                    } else if (units > 5) {
+                        badgeClass = 'bg-warning text-dark';
+                        badgeText = 'MODERATE';
+                    }
+
+                    return `
+                        <div class="p-2 border rounded d-flex align-items-center justify-content-between bg-light">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="blood-group-tag fs-6">${escapeHtml(item.group)}</span>
+                                <span class="text-muted small">Reserves</span>
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="fw-bold text-dark">${units} Units</span>
+                                <span class="badge ${badgeClass} rounded-pill" style="font-size: 0.65rem;">${badgeText}</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,1207 @@
+/* ==========================================================================
+   LIFEDROP - MAIN STYLESHEET (style.css)
+   ==========================================================================
+   This stylesheet contains the central theme styles, component classes, 
+   form controls, and page-specific styles for the LifeDrop application.
+   
+   WHERE THESE STYLES BELONG / ARE USED:
+   --------------------------------------------------------------------------
+   1. GLOBAL FOUNDATION & DESIGN TOKENS (Variables, Typography, Body)
+      - Belongs to: ALL pages importing style.css
+      - Templates: templates/index.html, templates/login.html, 
+                   templates/forgot_password.html, templates/reset_password.html,
+                   templates/donor/registration.html, templates/patient/registration.html,
+                   templates/hospital/registration.html, templates/bloodbank/registration.html,
+                   templates/patient/blood_request.html
+
+   2. HEADER & TOP NAVIGATION BAR
+      - Belongs to: Navigation bar across the platform
+      - Templates: templates/index.html, templates/donor/registration.html,
+                   templates/patient/registration.html, templates/hospital/registration.html,
+                   templates/bloodbank/registration.html
+
+   3. REGISTRATION PAGES - TWO-COLUMN HERO & STATS SECTION (Left Column)
+      - Belongs to: Registration Hero/Information Column
+      - Templates: templates/donor/registration.html,
+                   templates/patient/registration.html,
+                   templates/hospital/registration.html,
+                   templates/bloodbank/registration.html
+
+   4. REGISTRATION PAGES - FORM CARD & HEADER (Right Column)
+      - Belongs to: Main Registration Form Cards
+      - Templates: templates/donor/registration.html,
+                   templates/patient/registration.html,
+                   templates/hospital/registration.html,
+                   templates/bloodbank/registration.html
+
+   5. FORM CONTROLS, INPUT GROUPS & PASSWORD TOGGLE
+      - Belongs to: Form inputs, selects, prefixes, and toggle buttons
+      - Templates: Registration pages, templates/login.html,
+                   templates/forgot_password.html, templates/reset_password.html
+
+   6. PRIMARY BUTTONS & AUTH FOOTER LINKS
+      - Belongs to: Main action buttons & footer navigation links
+      - Templates: All Registration and Authentication pages, Landing page
+
+   7. SIMPLE FOOTER
+      - Belongs to: Registration and simple layout footer
+      - Templates: templates/donor/registration.html,
+                   templates/patient/registration.html,
+                   templates/hospital/registration.html,
+                   templates/bloodbank/registration.html
+
+   8. ALERTS, HELPLINE BOX & FIELD WRAPPERS
+      - Belongs to: Feedback messages, helpline info, and field wrappers
+      - Templates: templates/login.html, templates/forgot_password.html,
+                   templates/reset_password.html, Registration pages
+
+   9. LANDING PAGE - KEYFRAME ANIMATIONS
+      - Belongs to: templates/index.html (Floating droplets, pulse, entrance)
+
+   10. LANDING PAGE - HERO SECTION & STATS
+       - Belongs to: templates/index.html (Top Hero area and key metrics)
+
+   11. LANDING PAGE - OUTLINE BUTTONS
+       - Belongs to: templates/index.html (Navigation & secondary CTA)
+
+   12. LANDING PAGE - SECTION LAYOUT & COMMON TYPOGRAPHY
+       - Belongs to: templates/index.html (Section titles, badges, and subtitles)
+
+   13. LANDING PAGE - IMPORTANCE SECTION & GLASS CARDS
+       - Belongs to: templates/index.html (Why Blood Donation Matters section)
+
+   14. LANDING PAGE - KEY FEATURES / PORTAL SHOWCASE CARDS
+       - Belongs to: templates/index.html (Donor, Patient, Hospital, Blood Bank cards)
+
+   15. LANDING PAGE - TIMELINE / "HOW IT WORKS" STEPPER
+       - Belongs to: templates/index.html (Step-by-step donation process)
+
+   16. LANDING PAGE - CALL-TO-ACTION (CTA) BANNER
+       - Belongs to: templates/index.html (Bottom engagement banner)
+
+   17. LANDING PAGE - MULTI-COLUMN FOOTER & SOCIAL LINKS
+       - Belongs to: templates/index.html (Comprehensive bottom footer)
+
+   18. RESPONSIVE BREAKPOINTS (MEDIA QUERIES)
+       - Belongs to: Tablet (<991px) and Mobile (<575px) responsive layouts
+   ========================================================================== */
+
+/* ==========================================================================
+   1. GLOBAL FOUNDATION & DESIGN TOKENS
+   Belongs to: Global application styles across all templates importing style.css
+   ========================================================================== */
+
+/* Primary Font Import */
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
+
+/* Global CSS Variables / Design Tokens */
+:root {
+    --primary-red: #b31010;
+    --primary-red-hover: #910e12;
+    --bg-light: #f8f9fa;
+    --input-bg: #f4f4f6;
+    --text-dark: #1f2937;
+    --text-muted: #6b7280;
+    --border-radius-sm: 8px;
+    --border-radius-md: 12px;
+    --border-radius-lg: 16px;
+}
+
+/* Global Body Styling */
+body {
+    font-family: 'Outfit', sans-serif;
+    background-color: #f9fafb;
+    color: var(--text-dark);
+}
+
+/* ==========================================================================
+   2. HEADER & TOP NAVIGATION BAR
+   Belongs to: 
+   - templates/index.html (Main Landing Page Navbar)
+   - templates/donor/registration.html (Donor Registration Header)
+   - templates/patient/registration.html (Patient Registration Header)
+   - templates/hospital/registration.html (Hospital Registration Header)
+   - templates/bloodbank/registration.html (Blood Bank Registration Header)
+   - templates/patient/blood_request.html (Blood Request Header)
+   ========================================================================== */
+
+/* Navbar Container */
+.lifedrop-navbar {
+    background-color: #ffffff;
+    border-bottom: 1px solid #f1f1f4;
+    padding: 0.75rem 2rem;
+}
+
+/* Brand Logo and Text Link */
+.navbar-brand-custom {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 1.25rem;
+    color: var(--primary-red);
+    text-decoration: none;
+}
+
+/* Navbar Droplet Icon */
+.navbar-brand-custom i {
+    font-size: 1.5rem;
+}
+
+/* Circular Avatar Icon Badge (in Registration Page Navbars) */
+.avatar-icon {
+    width: 38px;
+    height: 38px;
+    background-color: var(--primary-red);
+    color: #ffffff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+}
+
+/* ==========================================================================
+   3. REGISTRATION PAGES - TWO-COLUMN HERO & STATS SECTION (Left Column)
+   Belongs to: Left Column of Registration Pages:
+   - templates/donor/registration.html
+   - templates/patient/registration.html
+   - templates/hospital/registration.html
+   - templates/bloodbank/registration.html
+   ========================================================================== */
+
+/* Main 2-column Layout Wrapper */
+.registration-container {
+    max-width: 1200px;
+    margin: 3rem auto;
+    padding: 0 1rem;
+}
+
+/* Left Hero/Introductory Column */
+.hero-section {
+    padding: 2rem;
+}
+
+/* Category Pill Badge (e.g., "Join Our Network", "Blood Donor Registration") */
+.badge-custom {
+    background-color: rgba(179, 18, 23, 0.08);
+    color: var(--primary-red);
+    padding: 0.35rem 0.85rem;
+    border-radius: 50px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    display: inline-block;
+    margin-bottom: 1rem;
+}
+
+/* Hero Title */
+.hero-title {
+    font-size: 2.25rem;
+    font-weight: 700;
+    color: var(--text-dark);
+    line-height: 1.25;
+}
+
+/* Highlighted colored text inside hero title */
+.hero-title span {
+    color: var(--primary-red);
+}
+
+/* Hero description paragraph */
+.hero-desc {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    line-height: 1.6;
+    margin-top: 1rem;
+}
+
+/* 3D Isometric illustration image in registration hero section */
+.hero-illustration {
+    width: 100%;
+    max-width: 380px;
+    margin: 2rem auto;
+    display: block;
+}
+
+/* Informational Statistic Card below hero illustration */
+.stat-card {
+    background: #ffffff;
+    border-radius: var(--border-radius-md);
+    padding: 1rem 1.25rem;
+    border: 1px solid #f1f1f4;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* Icon container inside stat card */
+.stat-icon,
+.stat-card-icon {
+    font-size: 1.5rem;
+    color: var(--primary-red);
+    font-weight: 700;
+}
+
+/* Label text inside stat card */
+.stat-card-text {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    letter-spacing: 0.5px;
+}
+
+/* ==========================================================================
+   4. REGISTRATION PAGES - FORM CARD & HEADER (Right Column)
+   Belongs to: Right Column Registration Form Card:
+   - templates/donor/registration.html
+   - templates/patient/registration.html
+   - templates/hospital/registration.html
+   - templates/bloodbank/registration.html
+   ========================================================================== */
+
+/* Main Registration Form Card Container */
+.form-card {
+    background-color: #ffffff;
+    border-radius: var(--border-radius-lg);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.04);
+    border: 1px solid #f1f1f4;
+    border-top: 5px solid var(--primary-red);
+    padding: 2.5rem;
+}
+
+/* Header container within form card */
+.form-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 2rem;
+}
+
+/* Square icon badge in form card header */
+.form-header-icon {
+    width: 44px;
+    height: 44px;
+    background-color: var(--primary-red);
+    color: #ffffff;
+    border-radius: var(--border-radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+}
+
+/* Form card title */
+.form-header-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text-dark);
+    margin: 0;
+}
+
+/* ==========================================================================
+   5. FORM CONTROLS, INPUT GROUPS & PASSWORD TOGGLE
+   Belongs to:
+   - All Registration pages (donor, patient, hospital, bloodbank)
+   - templates/login.html (User Login form)
+   - templates/forgot_password.html (Account Verification form)
+   - templates/reset_password.html (Password Reset form)
+   - templates/patient/blood_request.html (Blood Request form)
+   ========================================================================== */
+
+/* Form Field Labels */
+.form-label-custom {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-dark);
+    margin-bottom: 0.4rem;
+}
+
+/* Input Wrapper for leading icons & trailing action buttons */
+.input-group-custom {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+/* Leading / Prefix Icon inside input fields */
+.input-group-custom i.prefix-icon {
+    position: absolute;
+    left: 1.1rem;
+    color: var(--text-muted);
+    font-size: 1.05rem;
+    z-index: 10;
+}
+
+/* Custom Text Inputs and Dropdown Selects */
+.input-group-custom .form-control-custom,
+.input-group-custom .form-select-custom {
+    background-color: #ffffff !important;
+    border: 1px solid #dee2e6 !important;
+    border-radius: var(--border-radius-md) !important;
+    padding: 0.8rem 1rem 0.8rem 2.8rem !important;
+    font-size: 0.9rem;
+    color: var(--text-dark);
+    font-weight: 500;
+    width: 100%;
+    transition: all 0.2s ease;
+}
+
+/* Placeholder text styling */
+.input-group-custom .form-control-custom::placeholder {
+    color: #9ca3af;
+    font-size: 0.9rem;
+    font-weight: 400;
+    letter-spacing: normal;
+}
+
+/* Input & Select Focus Ring State */
+.input-group-custom .form-control-custom:focus,
+.input-group-custom .form-select-custom:focus {
+    background-color: #ffffff !important;
+    border-color: var(--primary-red) !important;
+    box-shadow: 0 0 0 3px rgba(179, 18, 23, 0.15) !important;
+    outline: none !important;
+}
+
+/* Password Eye Toggle Icon Button */
+.eye-toggle-btn {
+    position: absolute;
+    right: 1.1rem;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text-muted);
+    font-size: 1.05rem;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+}
+
+/* ==========================================================================
+   6. PRIMARY BUTTONS & AUTH FOOTER LINKS
+   Belongs to:
+   - Primary submit button across all forms (Registration, Login, Password Reset)
+   - Landing page primary action buttons (templates/index.html)
+   - Auth footer navigation links (Login, Register links)
+   ========================================================================== */
+
+/* Primary Solid Red LifeDrop Button */
+.btn-lifedrop {
+    background-color: var(--primary-red);
+    color: #ffffff;
+    border: none;
+    border-radius: var(--border-radius-md);
+    padding: 0.85rem 1.5rem;
+    font-size: 0.95rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    transition: all 0.2s ease;
+}
+
+/* Primary Button Hover State */
+.btn-lifedrop:hover {
+    background-color: var(--primary-red-hover);
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+/* Primary Button Active/Pressed State */
+.btn-lifedrop:active {
+    transform: translateY(0);
+}
+
+/* Footer Link Text under Form Cards (e.g., "Already have an account? Login") */
+.login-footer-text {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    text-align: center;
+    margin-top: 1.5rem;
+}
+
+/* Links inside login footer text */
+.login-footer-text a {
+    color: var(--primary-red);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.login-footer-text a:hover {
+    text-decoration: underline;
+}
+
+/* ==========================================================================
+   7. SIMPLE FOOTER
+   Belongs to: 
+   - Registration pages bottom footer (templates/donor/registration.html, etc.)
+   - Auth pages simple footer
+   ========================================================================== */
+
+/* Simple Footer Container */
+.lifedrop-footer {
+    border-top: 1px solid #f1f1f4;
+    padding: 1.5rem;
+    background-color: #ffffff;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: 5rem;
+}
+
+/* Brand Logo inside Simple Footer */
+.footer-logo {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--primary-red);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+/* ==========================================================================
+   8. ALERTS, HELPERS & UTILITY CONTAINERS
+   Belongs to:
+   - templates/login.html, templates/forgot_password.html, templates/reset_password.html
+   - Registration pages (flash messages, error banners, field spacing)
+   ========================================================================== */
+
+/* Wrapper for Django Messages / Flash Alerts */
+.alert-custom-container {
+    margin-bottom: 1rem;
+}
+
+/* Helpline / Support Info Card Box */
+.helpline-box {
+    border: 1px solid #f1f1f4;
+    border-radius: var(--border-radius-md);
+    padding: 1.25rem;
+    background-color: #ffffff;
+}
+
+/* Form Field Vertical Margin Wrapper */
+.field-wrapper {
+    margin-bottom: 1.25rem;
+}
+
+/* ==========================================================================
+   9. LANDING PAGE - KEYFRAME ANIMATIONS
+   Belongs to:
+   - templates/index.html (Main Landing Page dynamic visual effects)
+   ========================================================================== */
+
+/* Floating Illustration/Droplet Keyframe */
+@keyframes floatDroplet {
+    0% { transform: translateY(0px) scale(1); }
+    50% { transform: translateY(-12px) scale(1.02); }
+    100% { transform: translateY(0px) scale(1); }
+}
+
+/* Urgent / Action Pulse Glow Keyframe */
+@keyframes pulseRed {
+    0% { box-shadow: 0 0 0 0 rgba(179, 18, 23, 0.4); }
+    70% { box-shadow: 0 0 0 15px rgba(179, 18, 23, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(179, 18, 23, 0); }
+}
+
+/* Smooth Slide-up Entrance Keyframe */
+@keyframes slideInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Floating Animation Utility Class */
+.animate-float {
+    animation: floatDroplet 6s ease-in-out infinite;
+}
+
+/* Red Pulsing Utility Class */
+.animate-pulse-red {
+    animation: pulseRed 2s infinite;
+}
+
+/* Slide Up Entry Utility Class */
+.animate-slideup {
+    animation: slideInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* ==========================================================================
+   10. LANDING PAGE - HERO SECTION & STATS
+   Belongs to:
+   - templates/index.html (Landing Page Hero Banner & Statistics)
+   ========================================================================== */
+
+/* Top Hero Section Background with Radial Gradients */
+.landing-hero {
+    position: relative;
+    padding: 7rem 0 5rem;
+    background: radial-gradient(circle at 10% 20%, rgba(179, 18, 23, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(179, 18, 23, 0.03) 0%, transparent 40%),
+                #ffffff;
+    overflow: hidden;
+}
+
+/* Subtitle Tagline Badge in Landing Hero ("EVERY DROP COUNTS") */
+.hero-tagline {
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--primary-red);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.hero-tagline i {
+    font-size: 1.2rem;
+}
+
+/* Main Display Title in Landing Hero */
+.landing-hero-title {
+    font-size: 3.5rem;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.5px;
+    margin-top: 1rem;
+    color: var(--text-dark);
+}
+
+/* Gradient Colored Text in Landing Hero Title */
+.landing-hero-title span {
+    background: linear-gradient(135deg, var(--primary-red) 0%, #ff4d52 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* Landing Hero Description Paragraph */
+.landing-hero-desc {
+    font-size: 1.15rem;
+    line-height: 1.7;
+    color: var(--text-muted);
+    margin-top: 1.5rem;
+    margin-bottom: 2.5rem;
+    max-width: 580px;
+}
+
+/* Two-column Statistics Grid in Landing Hero */
+.hero-stats-row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+    margin-top: 3.5rem;
+}
+
+/* Individual Stat Item Box */
+.hero-stat-box {
+    border-left: 3px solid var(--primary-red);
+    padding-left: 1rem;
+}
+
+/* Stat Number Heading (e.g., "10,000+", "24/7") */
+.hero-stat-number {
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: var(--text-dark);
+    line-height: 1.1;
+}
+
+/* Stat Sub-label Caption */
+.hero-stat-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-top: 0.25rem;
+}
+
+/* ==========================================================================
+   11. LANDING PAGE - OUTLINE BUTTONS
+   Belongs to:
+   - templates/index.html (Navbar Login button & Hero secondary action button)
+   ========================================================================== */
+
+/* Secondary Outlined Button Style */
+.btn-lifedrop-outline {
+    background-color: transparent;
+    color: var(--text-dark);
+    border: 2px solid #e5e7eb;
+    border-radius: var(--border-radius-md);
+    padding: 0.85rem 1.5rem;
+    font-size: 0.95rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all 0.25s ease;
+}
+
+/* Outlined Button Hover State */
+.btn-lifedrop-outline:hover {
+    border-color: var(--primary-red);
+    color: var(--primary-red);
+    background-color: rgba(179, 18, 23, 0.02);
+    transform: translateY(-1px);
+}
+
+/* ==========================================================================
+   12. LANDING PAGE - SECTION LAYOUT & COMMON TYPOGRAPHY
+   Belongs to:
+   - templates/index.html (Section containers, headings, and descriptions)
+   ========================================================================== */
+
+/* Standard Vertical Section Padding */
+.section-padding {
+    padding: 6rem 0;
+}
+
+/* Light Background Variant for Alternate Sections */
+.section-bg-light {
+    background-color: #f8f9fa;
+}
+
+/* Centered Header Text Container for Sections */
+.section-title-wrapper {
+    max-width: 650px;
+    margin: 0 auto 4rem auto;
+    text-align: center;
+}
+
+/* Pill Badge for Section Categories ("WHY DONATE", "STEP-BY-STEP", etc.) */
+.section-badge {
+    background-color: rgba(179, 18, 23, 0.08);
+    color: var(--primary-red);
+    padding: 0.4rem 1rem;
+    border-radius: 50px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    display: inline-block;
+    margin-bottom: 1rem;
+}
+
+/* Main Section Heading */
+.section-title {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: var(--text-dark);
+    letter-spacing: -0.5px;
+}
+
+/* Section Subtitle Paragraph */
+.section-desc {
+    color: var(--text-muted);
+    font-size: 1.05rem;
+    margin-top: 1rem;
+    line-height: 1.6;
+}
+
+/* ==========================================================================
+   13. LANDING PAGE - IMPORTANCE SECTION & GLASS CARDS
+   Belongs to:
+   - templates/index.html ("Why Blood Donation Matters" card section)
+   ========================================================================== */
+
+/* Base Glassmorphism-style Card */
+.glass-card {
+    background: #ffffff;
+    border: 1px solid #eef0f3;
+    border-radius: var(--border-radius-lg);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.02);
+    transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    height: 100%;
+}
+
+/* Glass Card Interactive Lift on Hover */
+.glass-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 40px rgba(179, 18, 23, 0.06);
+    border-color: rgba(179, 18, 23, 0.15);
+}
+
+/* Specific Padding for Importance Cards */
+.importance-card {
+    padding: 2.5rem;
+}
+
+/* Icon Box Wrapper inside Cards */
+.card-icon-wrapper {
+    width: 60px;
+    height: 60px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.75rem;
+    margin-bottom: 1.5rem;
+}
+
+/* Soft Color Theme Variants for Card Icons */
+.bg-red-soft {
+    background-color: rgba(179, 18, 23, 0.08);
+    color: var(--primary-red);
+}
+
+.bg-pink-soft {
+    background-color: rgba(236, 72, 153, 0.08);
+    color: #ec4899;
+}
+
+.bg-emerald-soft {
+    background-color: rgba(16, 185, 129, 0.08);
+    color: #10b981;
+}
+
+/* Custom Card Header */
+.card-title-custom {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--text-dark);
+    margin-bottom: 0.75rem;
+}
+
+/* Custom Card Body Text */
+.card-desc-custom {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* ==========================================================================
+   14. LANDING PAGE - KEY FEATURES / PORTAL SHOWCASE CARDS
+   Belongs to:
+   - templates/index.html ("Explore Portals & Key Features" section)
+   (Donor, Patient, Hospital, Blood Bank role preview cards)
+   ========================================================================== */
+
+/* Base Feature Card */
+.feature-card {
+    padding: 2.5rem;
+    border-top: 4px solid #e5e7eb;
+}
+
+/* Role-specific Border Colors */
+.feature-card.donor-border { border-top-color: #ec4899; }
+.feature-card.patient-border { border-top-color: var(--primary-red); }
+.feature-card.hospital-border { border-top-color: #3b82f6; }
+.feature-card.bloodbank-border { border-top-color: #f59e0b; }
+
+/* Role Category Tag */
+.feature-tag {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 0.75rem;
+    display: inline-block;
+}
+
+/* Role-specific Tag Colors */
+.feature-card.donor-border .feature-tag { color: #ec4899; }
+.feature-card.patient-border .feature-tag { color: var(--primary-red); }
+.feature-card.hospital-border .feature-tag { color: #3b82f6; }
+.feature-card.bloodbank-border .feature-tag { color: #f59e0b; }
+
+/* Bullet List for Role Features */
+.feature-bullet-list {
+    list-style: none;
+    padding-left: 0;
+    margin-top: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.feature-bullet-list li {
+    font-size: 0.9rem;
+    color: var(--text-dark);
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 0.75rem;
+}
+
+/* Feature Bullet Checkmark Icon */
+.feature-bullet-list li i {
+    color: #10b981;
+    font-size: 1.1rem;
+}
+
+/* "Register / Learn More" Action Link in Feature Cards */
+.btn-feature-link {
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s;
+    color: var(--text-dark);
+}
+
+.feature-card:hover .btn-feature-link {
+    color: var(--primary-red);
+}
+
+.feature-card:hover .btn-feature-link i {
+    transform: translateX(4px);
+}
+
+.btn-feature-link i {
+    transition: transform 0.2s;
+}
+
+/* ==========================================================================
+   15. LANDING PAGE - TIMELINE / "HOW IT WORKS" STEPPER
+   Belongs to:
+   - templates/index.html ("Step-by-Step Flow" / "How It Works" section)
+   ========================================================================== */
+
+/* Timeline Container Row */
+.timeline-row {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    gap: 2rem;
+}
+
+/* Connecting Dashed Line between Timeline Steps */
+.timeline-row::after {
+    content: '';
+    position: absolute;
+    top: 55px;
+    left: 10%;
+    right: 10%;
+    height: 3px;
+    background: repeating-linear-gradient(to right, #e5e7eb, #e5e7eb 8px, transparent 8px, transparent 16px);
+    z-index: 1;
+}
+
+/* Individual Timeline Step Item */
+.timeline-step {
+    flex: 1;
+    text-align: center;
+    position: relative;
+    z-index: 2;
+}
+
+/* Circular Number Badge (1, 2, 3, 4) */
+.timeline-number-wrapper {
+    width: 64px;
+    height: 64px;
+    background: #ffffff;
+    border: 3px solid #e5e7eb;
+    color: var(--text-muted);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    font-weight: 800;
+    margin: 0 auto 1.5rem auto;
+    transition: all 0.3s ease;
+    box-shadow: 0 0 0 8px #ffffff;
+}
+
+/* Number Badge Hover State */
+.timeline-step:hover .timeline-number-wrapper {
+    border-color: var(--primary-red);
+    color: #ffffff;
+    background-color: var(--primary-red);
+    box-shadow: 0 0 0 8px rgba(179, 18, 23, 0.08);
+}
+
+/* Timeline Step Title */
+.timeline-step-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--text-dark);
+    margin-bottom: 0.5rem;
+}
+
+/* Timeline Step Description */
+.timeline-step-desc {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+}
+
+/* ==========================================================================
+   16. LANDING PAGE - CALL-TO-ACTION (CTA) BANNER
+   Belongs to:
+   - templates/index.html ("Ready to Make a Difference?" bottom banner)
+   ========================================================================== */
+
+/* Full-width Gradient CTA Banner Container */
+.cta-banner-wrapper {
+    position: relative;
+    border-radius: 24px;
+    background: linear-gradient(135deg, var(--primary-red) 0%, var(--primary-red-hover) 100%);
+    box-shadow: 0 20px 50px rgba(179, 18, 23, 0.18);
+    padding: 5rem 3rem;
+    color: #ffffff;
+    overflow: hidden;
+    text-align: center;
+}
+
+/* Decorative Angled Light Flare */
+.cta-banner-wrapper::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -20%;
+    width: 80%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 60%);
+    transform: rotate(30deg);
+}
+
+/* CTA Main Title */
+.cta-title {
+    font-size: 2.75rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    margin-bottom: 1rem;
+    position: relative;
+    z-index: 2;
+}
+
+/* CTA Description Paragraph */
+.cta-desc {
+    font-size: 1.15rem;
+    max-width: 600px;
+    margin: 0 auto 2.5rem auto;
+    opacity: 0.9;
+    line-height: 1.6;
+    position: relative;
+    z-index: 2;
+}
+
+/* CTA Button Group Container */
+.cta-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 1.25rem;
+    position: relative;
+    z-index: 2;
+}
+
+/* White Solid Button inside CTA Banner */
+.btn-cta-white {
+    background-color: #ffffff;
+    color: var(--primary-red);
+    border: none;
+    border-radius: var(--border-radius-md);
+    padding: 0.9rem 2rem;
+    font-size: 0.95rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    transition: all 0.25s ease;
+}
+
+.btn-cta-white:hover {
+    background-color: #f3f4f6;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+}
+
+/* Transparent Outlined Button inside CTA Banner */
+.btn-cta-outline {
+    background-color: transparent;
+    color: #ffffff;
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    border-radius: var(--border-radius-md);
+    padding: 0.9rem 2rem;
+    font-size: 0.95rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    transition: all 0.25s ease;
+}
+
+.btn-cta-outline:hover {
+    border-color: #ffffff;
+    background-color: rgba(255, 255, 255, 0.1);
+    transform: translateY(-2px);
+}
+
+/* ==========================================================================
+   17. LANDING PAGE - MULTI-COLUMN FOOTER & SOCIAL LINKS
+   Belongs to:
+   - templates/index.html (Comprehensive Landing Page Footer)
+   ========================================================================== */
+
+/* Footer Column Title */
+.footer-links-col h6 {
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-dark);
+    margin-bottom: 1.25rem;
+}
+
+/* Footer Links List */
+.footer-links-list {
+    list-style: none;
+    padding-left: 0;
+    margin: 0;
+}
+
+.footer-links-list li {
+    margin-bottom: 0.75rem;
+}
+
+.footer-links-list a {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: color 0.2s;
+}
+
+.footer-links-list a:hover {
+    color: var(--primary-red);
+}
+
+/* Social Media Icon Links Row */
+.footer-social-icons {
+    display: flex;
+    gap: 12px;
+}
+
+/* Circular Social Media Icon Button */
+.social-icon-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background-color: var(--input-bg);
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    text-decoration: none;
+    transition: all 0.25s;
+}
+
+.social-icon-btn:hover {
+    background-color: var(--primary-red);
+    color: #ffffff;
+    transform: translateY(-2px);
+}
+
+/* ==========================================================================
+   18. RESPONSIVE DESIGN & MEDIA QUERIES
+   Belongs to:
+   - Responsive adjustments for Tablet and Mobile viewports
+   - Templates: templates/index.html (Hero, Stats, Timeline, and CTA banner)
+   ========================================================================== */
+
+/* Tablet & Smaller Screens (<991px) */
+@media (max-width: 991px) {
+    /* Reduce hero title font size */
+    .landing-hero-title {
+        font-size: 2.75rem;
+    }
+    
+    /* Convert timeline into vertical step layout */
+    .timeline-row::after {
+        display: none;
+    }
+    .timeline-row {
+        flex-direction: column;
+        gap: 3rem;
+    }
+    .timeline-step {
+        text-align: left;
+        display: flex;
+        align-items: flex-start;
+        gap: 1.5rem;
+    }
+    .timeline-number-wrapper {
+        margin: 0;
+        flex-shrink: 0;
+        box-shadow: none;
+    }
+    .timeline-step-text {
+        padding-top: 0.5rem;
+    }
+    
+    /* Compact stats margin */
+    .hero-stats-row {
+        margin-top: 2.5rem;
+    }
+}
+
+/* Mobile Screens (<575px) */
+@media (max-width: 575px) {
+    /* Mobile hero title font size */
+    .landing-hero-title {
+        font-size: 2.25rem;
+    }
+    
+    /* Stack hero stats in single column */
+    .hero-stats-row {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+    
+    /* Mobile CTA banner font and button adjustments */
+    .cta-title {
+        font-size: 2rem;
+    }
+    .cta-buttons {
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+}
+
+/* ==========================================================================
+   Password Copy/Paste Prevention Notice
+   ========================================================================== */
+.pwd-notice {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #dc2626;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 6px;
+    padding: 0.35rem 0.65rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+    margin-top: 0.45rem;
+    animation: fadeInNotice 0.25s ease-in-out;
+}
+
+@keyframes fadeInNotice {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+

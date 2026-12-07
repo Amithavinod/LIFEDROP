@@ -1,0 +1,3424 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LifeDrop | Patient Dashboard</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-red: #b31010;
+            --primary-red-hover: #920d0d;
+            --bg-light: #f8f9fa;
+            --text-dark: #1f2937;
+            --text-muted: #6b7280;
+            --border-radius-sm: 8px;
+            --border-radius-md: 12px;
+            --border-radius-lg: 16px;
+            --sidebar-width: 260px;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #f4f5f7;
+            color: var(--text-dark);
+            overflow-x: hidden;
+        }
+
+        /* Dashboard Layout */
+        .dashboard-wrapper {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styling */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: #ffffff;
+            border-right: 1px solid #eef0f3;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            z-index: 100;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-logo {
+            padding: 1.75rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 700;
+            font-size: 1.3rem;
+            color: var(--primary-red);
+            text-decoration: none;
+            border-bottom: 1px solid #f8f9fa;
+        }
+
+        .sidebar-logo i {
+            font-size: 1.5rem;
+        }
+
+        .sidebar-menu {
+            padding: 1.5rem 1rem;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .menu-link {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            padding: 0.85rem 1rem;
+            color: var(--text-dark);
+            text-decoration: none;
+            font-weight: 500;
+            border-radius: var(--border-radius-md);
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .menu-link:hover {
+            background-color: #f8f9fa;
+            color: var(--primary-red);
+        }
+
+        .menu-link.active {
+            background-color: var(--primary-red);
+            color: #ffffff;
+        }
+
+        .sidebar-footer {
+            padding: 1.5rem;
+            border-top: 1px solid #f8f9fa;
+        }
+
+        .btn-signout {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 500;
+            padding: 0.75rem 1rem;
+            border-radius: var(--border-radius-md);
+            transition: all 0.2s ease;
+        }
+
+        .btn-signout:hover {
+            color: var(--primary-red);
+            background-color: #fff1f1;
+        }
+
+        /* Main Content Styling */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Top Header Navigation */
+        .top-navbar {
+            background-color: #ffffff;
+            border-bottom: 1px solid #eef0f3;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2rem;
+        }
+
+        .search-container {
+            position: relative;
+            width: 350px;
+        }
+
+        .search-input {
+            width: 100%;
+            background-color: #f3f4f6;
+            border: none;
+            border-radius: 50px;
+            padding: 0.55rem 1rem 0.55rem 2.5rem;
+            font-size: 0.9rem;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .search-input:focus {
+            background-color: #ffffff;
+            box-shadow: 0 0 0 2px rgba(179, 16, 16, 0.15);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9ca3af;
+            font-size: 0.95rem;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .action-icon-btn {
+            background: none;
+            border: none;
+            color: #4b5563;
+            font-size: 1.25rem;
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+
+        .action-icon-btn:hover {
+            color: var(--primary-red);
+        }
+
+        .profile-avatar-circle {
+            width: 40px;
+            height: 40px;
+            background-color: var(--primary-red);
+            color: #ffffff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 1.05rem;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(179, 16, 16, 0.15);
+        }
+
+        /* Tab Content area */
+        .content-body {
+            padding: 2.25rem;
+            flex-grow: 1;
+        }
+
+        .tab-panel {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Generic Card Styling */
+        .custom-card {
+            background-color: #ffffff;
+            border-radius: var(--border-radius-lg);
+            border: 1px solid #eef0f3;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-title-lg {
+            font-weight: 700;
+            font-size: 1.45rem;
+            color: var(--text-dark);
+            margin-bottom: 0.35rem;
+        }
+
+        .card-subtitle-sm {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 1.75rem;
+        }
+
+        /* Home Tab Metrics */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .metric-card {
+            background-color: #ffffff;
+            border-radius: var(--border-radius-lg);
+            border: 1px solid #eef0f3;
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.01);
+            transition: transform 0.2s ease;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .metric-info h5 {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+        }
+
+        .metric-info h2 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .metric-icon-box {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--border-radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .bg-red-light { background-color: #fff1f1; color: var(--primary-red); }
+        .bg-blue-light { background-color: #eff6ff; color: #3b82f6; }
+        .bg-green-light { background-color: #f0fdf4; color: #22c55e; }
+        .bg-purple-light { background-color: #faf5ff; color: #a855f7; }
+
+        /* Format 12 - Eligibility Status Styling */
+        .eligibility-circle-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem 0;
+        }
+
+        .eligibility-circle {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            border: 6px solid var(--primary-red);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #ffffff;
+            box-shadow: 0 10px 25px rgba(179, 16, 16, 0.15);
+            font-size: 4rem;
+            color: var(--primary-red);
+        }
+
+        .badge-eligible {
+            background-color: #fde8e8;
+            color: var(--primary-red);
+            padding: 0.4rem 1.2rem;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            display: inline-block;
+            margin-bottom: 1.5rem;
+        }
+
+        .eligibility-bar {
+            height: 6px;
+            background-color: var(--primary-red);
+            border-radius: 10px;
+            width: 80%;
+            margin: 2rem auto 0 auto;
+        }
+
+        .right-stat-card {
+            background-color: #ffffff;
+            border: 1px solid #eef0f3;
+            border-radius: var(--border-radius-md);
+            padding: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.01);
+        }
+
+        .right-stat-icon {
+            width: 44px;
+            height: 44px;
+            background-color: #f9fafb;
+            border-radius: var(--border-radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+
+        .right-stat-info small {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            display: block;
+        }
+
+        .right-stat-info h6 {
+            font-size: 1rem;
+            font-weight: 700;
+            margin: 0;
+            color: var(--text-dark);
+        }
+
+        .eligibility-info-alert {
+            background-color: #fff5f5;
+            border: 1px solid #ffe3e3;
+            border-radius: var(--border-radius-md);
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .eligibility-info-alert i {
+            color: var(--primary-red);
+            font-size: 1.2rem;
+            margin-top: 2px;
+        }
+
+        .btn-view-requests {
+            background-color: var(--primary-red);
+            color: #ffffff;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: var(--border-radius-md);
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 15px rgba(179, 16, 16, 0.2);
+            text-decoration: none;
+        }
+
+        .btn-view-requests:hover {
+            background-color: var(--primary-red-hover);
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        /* Appointment UI Styling (Matching Mockup) */
+        .btn-appointments-cta {
+            background-color: var(--primary-red);
+            color: #ffffff;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: var(--border-radius-md);
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            transition: all 0.25s ease;
+            box-shadow: 0 4px 15px rgba(179, 16, 16, 0.25);
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .btn-appointments-cta:hover {
+            background-color: var(--primary-red-hover);
+            color: #ffffff;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(179, 16, 16, 0.35);
+        }
+
+        .appointment-hero-card {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 2.25rem 2.5rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+            border: 1px solid #edf0f5;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 2rem;
+        }
+
+        @media (max-width: 991px) {
+            .appointment-hero-card {
+                flex-direction: column-reverse;
+                text-align: left;
+            }
+        }
+
+        .badge-save-life {
+            background-color: #fee2e2;
+            color: #b91c1c;
+            font-weight: 700;
+            font-size: 0.78rem;
+            padding: 0.4rem 0.95rem;
+            border-radius: 50px;
+            letter-spacing: 0.06em;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            text-transform: uppercase;
+            margin-bottom: 1.15rem;
+        }
+
+        .appointment-hero-title {
+            font-size: 2.35rem;
+            font-weight: 800;
+            color: #111827;
+            line-height: 1.2;
+            margin-bottom: 0.9rem;
+            letter-spacing: -0.02em;
+        }
+
+        .appointment-hero-title .highlight-italic {
+            color: #b91c1c;
+            font-style: italic;
+            font-weight: 800;
+        }
+
+        .appointment-hero-subtitle {
+            color: #64748b;
+            font-size: 1rem;
+            line-height: 1.6;
+            max-width: 540px;
+            margin-bottom: 0;
+        }
+
+        .appointment-hero-img-wrap {
+            flex-shrink: 0;
+            width: 320px;
+            max-width: 100%;
+        }
+
+        .appointment-hero-img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            border-radius: 18px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+        }
+
+        .appointment-form-card {
+            background: #ffffff;
+            border-radius: 18px;
+            padding: 2.5rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+            border: 1px solid #edf0f5;
+        }
+
+        .appointment-header-badge {
+            width: 44px;
+            height: 44px;
+            background-color: #b91c1c;
+            color: #ffffff;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.35rem;
+            flex-shrink: 0;
+        }
+
+        .appointment-input-wrap {
+            position: relative;
+        }
+
+        .appointment-input-icon {
+            position: absolute;
+            left: 1.1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            font-size: 1.15rem;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .appointment-control {
+            background-color: #f1f5f9;
+            border: 1px solid transparent;
+            border-radius: 12px;
+            padding: 0.9rem 1.1rem 0.9rem 2.85rem;
+            font-size: 0.95rem;
+            color: #1e293b;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            width: 100%;
+        }
+
+        .appointment-control:focus {
+            background-color: #ffffff;
+            border-color: #b91c1c;
+            box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.12);
+            outline: none;
+        }
+
+        .appointment-textarea {
+            background-color: #f1f5f9;
+            border: 1px solid transparent;
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+            font-size: 0.95rem;
+            color: #1e293b;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            width: 100%;
+            resize: none;
+        }
+
+        .appointment-textarea:focus {
+            background-color: #ffffff;
+            border-color: #b91c1c;
+            box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.12);
+            outline: none;
+        }
+
+        .btn-request-appointment {
+            background-color: #b31010;
+            color: #ffffff;
+            border: none;
+            border-radius: 50px;
+            padding: 0.85rem 2.25rem;
+            font-size: 1rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.65rem;
+            box-shadow: 0 6px 20px rgba(179, 16, 16, 0.28);
+            transition: all 0.25s ease;
+            cursor: pointer;
+        }
+
+        .btn-request-appointment:hover {
+            background-color: #920d0d;
+            color: #ffffff;
+            transform: translateY(-1px);
+            box-shadow: 0 8px 25px rgba(179, 16, 16, 0.38);
+        }
+
+        /* Format 13 - Verified Requests Styling */
+        .verified-requests-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 1.75rem;
+        }
+
+        @media (max-width: 992px) {
+            .verified-requests-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .btn-back-feed {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            font-weight: 500;
+            transition: color 0.2s ease;
+        }
+
+        .btn-back-feed:hover {
+            color: var(--primary-red);
+        }
+
+        /* 3 Pastel Badges for Request Types in Details */
+        .badge-emergency {
+            background-color: #ffe4e6;
+            color: #be123c;
+            border: 1px solid #fecdd3;
+            padding: 0.35rem 0.85rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .badge-verified {
+            background-color: #dcfce7;
+            color: #15803d;
+            border: 1px solid #bbf7d0;
+            padding: 0.35rem 0.85rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .badge-normal {
+            background-color: #e0f2fe;
+            color: #0369a1;
+            border: 1px solid #bae6fd;
+            padding: 0.35rem 0.85rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .requirement-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1.1rem 0;
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        .requirement-row:last-child {
+            border-bottom: none;
+        }
+
+        .requirement-label {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .requirement-label i {
+            color: var(--primary-red);
+            font-size: 1.15rem;
+        }
+
+        .requirement-value {
+            font-weight: 600;
+            color: var(--text-dark);
+            font-size: 0.95rem;
+        }
+
+        .right-action-panel {
+            background-color: #ffffff;
+            border: 1px solid #eef0f3;
+            border-radius: var(--border-radius-lg);
+            padding: 2rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.01);
+        }
+
+        .btn-accept-request {
+            width: 100%;
+            background-color: #b31010;
+            color: #ffffff;
+            border: none;
+            padding: 1rem;
+            border-radius: var(--border-radius-md);
+            font-weight: 600;
+            margin-bottom: 0.85rem;
+            transition: all 0.2s ease;
+        }
+
+        .btn-accept-request:disabled {
+            background-color: #f1b5b5;
+            cursor: not-allowed;
+        }
+
+        .btn-accept-request:not(:disabled):hover {
+            background-color: var(--primary-red-hover);
+        }
+
+        .btn-decline-request {
+            width: 100%;
+            background-color: #f3f4f6;
+            color: #4b5563;
+            border: none;
+            padding: 1rem;
+            border-radius: var(--border-radius-md);
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .filter-btn {
+            font-size: 0.72rem !important;
+            border-radius: 20px !important;
+            font-weight: 600 !important;
+            padding: 0.35rem 0.8rem !important;
+            transition: all 0.2s ease;
+        }
+        .filter-btn.active.btn-primary {
+            background-color: var(--primary-red) !important;
+            border-color: var(--primary-red) !important;
+        }
+
+        .btn-decline-request:hover {
+            background-color: #e5e7eb;
+            color: #1f2937;
+        }
+
+        /* Format 16 - My Requests Styling */
+        .my-requests-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+            max-height: 650px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .my-request-card {
+            background: #ffffff;
+            border: 1px solid #eef0f3;
+            border-radius: var(--border-radius-md);
+            padding: 1.15rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-left: 4px solid #cbd5e1;
+            position: relative;
+        }
+
+        .my-request-card:hover {
+            border-color: #cbd5e1;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+            transform: translateY(-1px);
+        }
+
+        .my-request-card.active {
+            border-left-color: var(--primary-red) !important;
+            background: #fffafa;
+            border-color: #fecdd3;
+            box-shadow: 0 4px 14px rgba(179, 16, 16, 0.08);
+        }
+
+        .my-request-card.status-pending {
+            border-left-color: #f59e0b;
+        }
+
+        .my-request-card.status-approved {
+            border-left-color: #10b981;
+        }
+
+        .my-request-card.status-completed {
+            border-left-color: #3b82f6;
+        }
+
+        .my-request-card.status-rejected {
+            border-left-color: #ef4444;
+        }
+
+        .track-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.3fr;
+            gap: 1.75rem;
+        }
+
+        @media (max-width: 992px) {
+            .track-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .req-id-badge {
+            background-color: #f3f4f6;
+            color: #4b5563;
+            padding: 0.35rem 0.85rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-block;
+            margin-bottom: 0.75rem;
+        }
+
+        .track-info-card {
+            background-color: #ffffff;
+            border: 1px solid #eef0f3;
+            border-radius: var(--border-radius-lg);
+            padding: 2rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.01);
+        }
+
+        .track-info-header {
+            border-bottom: 1px solid #f3f4f6;
+            padding-bottom: 1.25rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .track-info-header h3 {
+            font-size: 1.85rem;
+            font-weight: 700;
+            color: var(--primary-red);
+            margin: 0 0 0.25rem 0;
+        }
+
+        .track-info-header span {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+        }
+
+        .track-detail-item {
+            margin-bottom: 1.25rem;
+        }
+
+        .track-detail-item small {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.35rem;
+        }
+
+        .track-detail-item p {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin: 0;
+        }
+
+        .need-help-box {
+            background-color: #f9fafb;
+            border: 1px solid #eef0f3;
+            border-radius: var(--border-radius-md);
+            padding: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .need-help-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #eff6ff;
+            color: #3b82f6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .need-help-content p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        .need-help-content a {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #3b82f6;
+            text-decoration: none;
+        }
+
+        /* Timeline Styling */
+        .timeline {
+            position: relative;
+            padding-left: 2.5rem;
+            margin: 1rem 0;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 11px;
+            top: 10px;
+            bottom: 10px;
+            width: 2px;
+            background-color: #e5e7eb;
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 2rem;
+        }
+
+        .timeline-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .timeline-badge {
+            position: absolute;
+            left: -32px;
+            top: 2px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            z-index: 2;
+        }
+
+        .timeline-badge.completed {
+            background-color: #22c55e;
+            color: #ffffff;
+        }
+
+        .timeline-badge.in-progress {
+            background-color: var(--primary-red);
+            color: #ffffff;
+            box-shadow: 0 0 0 4px rgba(179, 16, 16, 0.15);
+        }
+
+        .timeline-badge.pending {
+            background-color: #ffffff;
+            border: 2px solid #d1d5db;
+            color: #9ca3af;
+        }
+
+        .timeline-content {
+            background: #ffffff;
+            padding: 0.25rem 0;
+        }
+
+        .timeline-content h6 {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin: 0 0 0.25rem 0;
+        }
+
+        .timeline-content p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin: 0 0 0.35rem 0;
+            line-height: 1.4;
+        }
+
+        .timeline-content small {
+            font-size: 0.75rem;
+            color: #9ca3af;
+            font-weight: 500;
+        }
+
+        .timeline-donor-card {
+            background-color: #f9fafb;
+            border: 1px solid #eef0f3;
+            border-radius: var(--border-radius-md);
+            padding: 0.85rem 1.25rem;
+            margin-top: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .timeline-donor-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .timeline-donor-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+
+        .timeline-donor-details h7 {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .timeline-donor-details small {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .btn-call-donor {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background-color: #f0fdf4;
+            color: #22c55e;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-call-donor:hover {
+            background-color: #22c55e;
+            color: #ffffff;
+        }
+
+        .timeline-footer-box {
+            border: 2px dashed #e2e8f0;
+            border-radius: var(--border-radius-md);
+            padding: 1.25rem;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            font-style: italic;
+            margin-top: 1.5rem;
+        }
+
+        /* Generic Table Styling */
+        .table-custom {
+            width: 100%;
+            margin-bottom: 0;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        .table-custom th {
+            background-color: #f9fafb;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid #eef0f3;
+        }
+
+        .table-custom td {
+            padding: 1.1rem 1.5rem;
+            font-size: 0.9rem;
+            border-bottom: 1px solid #eef0f3;
+            color: var(--text-dark);
+        }
+
+        .table-custom tr:last-child td {
+            border-bottom: none;
+        }
+
+        .badge-status {
+            padding: 0.25rem 0.65rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-status.success { background-color: #d1fae5; color: #065f46; }
+        .badge-status.warning { background-color: #fef3c7; color: #92400e; }
+        .badge-status.danger { background-color: #fee2e2; color: #991b1b; }
+
+        /* Notification item */
+        .notification-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            padding: 1.25rem 0;
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        .notification-item:last-child {
+            border-bottom: none;
+        }
+
+        .notification-icon-box {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.15rem;
+            flex-shrink: 0;
+        }
+
+        .notification-details h6 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin: 0 0 0.15rem 0;
+        }
+
+        .notification-details p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin: 0 0 0.25rem 0;
+        }
+
+        .notification-details small {
+            font-size: 0.75rem;
+            color: #9ca3af;
+        }
+
+        .emergency-request-alert {
+            background-color: #fff1f2 !important;
+            border-left: 4px solid #e11d48 !important;
+            padding: 1rem !important;
+            border-radius: var(--border-radius-md);
+            margin-bottom: 0.75rem;
+            box-shadow: 0 2px 8px rgba(225, 29, 72, 0.08);
+        }
+
+        /* Profile grid */
+        .profile-info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .profile-info-item {
+            background-color: #f9fafb;
+            border: 1px solid #eef0f3;
+            border-radius: var(--border-radius-md);
+            padding: 1.25rem;
+        }
+
+        .profile-info-item small {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.35rem;
+        }
+
+        .profile-info-item p {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin: 0;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1.5rem;
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            color: #d1d5db;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        .empty-state h6 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .empty-state p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        /* Verified Requests Selection list styling */
+        .requests-selection-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            max-height: 480px;
+            overflow-y: auto;
+            padding-right: 0.5rem;
+        }
+
+        .request-select-card {
+            background-color: #ffffff;
+            border: 1px solid #eef0f3;
+            border-radius: var(--border-radius-md);
+            padding: 1.1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        /* --- 3 Distinct Pastel Theme Styles for Blood Requests --- */
+        /* 1. Emergency Pastel Theme (Rose / Coral) */
+        .card-type-emergency {
+            background-color: #fff1f2 !important;
+            border: 1px solid #fecdd3 !important;
+            border-left: 5px solid #f43f5e !important;
+        }
+        .card-type-emergency:hover {
+            background-color: #ffe4e6 !important;
+            border-color: #f43f5e !important;
+        }
+        .card-type-emergency.active {
+            background-color: #ffe4e6 !important;
+            border-color: #f43f5e !important;
+            box-shadow: 0 4px 14px rgba(244, 63, 94, 0.15) !important;
+        }
+        .badge-pill-emergency {
+            background-color: #ffe4e6;
+            color: #be123c;
+            border: 1px solid #fecdd3;
+            padding: 0.2rem 0.6rem;
+            border-radius: 50px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        /* 2. Hospital Verified Pastel Theme (Mint / Emerald) */
+        .card-type-verified {
+            background-color: #f0fdf4 !important;
+            border: 1px solid #bbf7d0 !important;
+            border-left: 5px solid #10b981 !important;
+        }
+        .card-type-verified:hover {
+            background-color: #dcfce7 !important;
+            border-color: #10b981 !important;
+        }
+        .card-type-verified.active {
+            background-color: #dcfce7 !important;
+            border-color: #10b981 !important;
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.15) !important;
+        }
+        .badge-pill-verified {
+            background-color: #dcfce7;
+            color: #15803d;
+            border: 1px solid #bbf7d0;
+            padding: 0.2rem 0.6rem;
+            border-radius: 50px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        /* 3. Normal Request Pastel Theme (Sky Blue) */
+        .card-type-normal {
+            background-color: #f0f9ff !important;
+            border: 1px solid #bae6fd !important;
+            border-left: 5px solid #0284c7 !important;
+        }
+        .card-type-normal:hover {
+            background-color: #e0f2fe !important;
+            border-color: #0284c7 !important;
+        }
+        .card-type-normal.active {
+            background-color: #e0f2fe !important;
+            border-color: #0284c7 !important;
+            box-shadow: 0 4px 14px rgba(2, 132, 199, 0.15) !important;
+        }
+        .badge-pill-normal {
+            background-color: #e0f2fe;
+            color: #0369a1;
+            border: 1px solid #bae6fd;
+            padding: 0.2rem 0.6rem;
+            border-radius: 50px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        /* Filter Buttons Styling */
+        .filter-btn {
+            border-radius: 50px !important;
+            padding: 0.35rem 0.95rem !important;
+            font-weight: 600 !important;
+            font-size: 0.82rem !important;
+            transition: all 0.2s ease !important;
+            border: 1px solid #e2e8f0 !important;
+            background-color: #ffffff;
+            color: #4b5563;
+        }
+        .filter-btn:hover {
+            background-color: #f8fafc;
+            border-color: #cbd5e1 !important;
+        }
+        .filter-btn.active.filter-all {
+            background-color: #1e293b !important;
+            border-color: #1e293b !important;
+            color: #ffffff !important;
+        }
+        .filter-btn.active.filter-emergency {
+            background-color: #f43f5e !important;
+            border-color: #f43f5e !important;
+            color: #ffffff !important;
+        }
+        .filter-btn.active.filter-verified {
+            background-color: #10b981 !important;
+            border-color: #10b981 !important;
+            color: #ffffff !important;
+        }
+        .filter-btn.active.filter-normal {
+            background-color: #0284c7 !important;
+            border-color: #0284c7 !important;
+            color: #ffffff !important;
+        }
+
+        .request-select-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.35rem;
+        }
+
+        .request-select-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin: 0;
+        }
+
+        .request-select-info {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+
+<div class="dashboard-wrapper">
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+        <a href="#" class="sidebar-logo">
+            <i class="bi bi-droplet-fill"></i> LifeDrop
+        </a>
+        <div class="sidebar-menu">
+            <a onclick="switchTab('home')" class="menu-link active" id="tab-btn-home">
+                <i class="bi bi-grid-1x2"></i> Home
+            </a>
+            <a onclick="switchTab('verified')" class="menu-link" id="tab-btn-verified">
+                <i class="bi bi-check-circle"></i> Requests
+            </a>
+            <a onclick="switchTab('myrequests')" class="menu-link" id="tab-btn-myrequests">
+                <i class="bi bi-file-earmark-medical"></i> My Requests
+            </a>
+            <a onclick="switchTab('history')" class="menu-link" id="tab-btn-history">
+                <i class="bi bi-clock-history"></i> Donation History
+            </a>
+            <a onclick="switchTab('eligibility')" class="menu-link" id="tab-btn-eligibility">
+                <i class="bi bi-heart-pulse"></i> Eligibility Status
+            </a>
+            <a onclick="switchTab('appointments')" class="menu-link" id="tab-btn-appointments">
+                <i class="bi bi-calendar2-heart"></i> Appointments
+                {% if my_appointments and my_appointments|length > 0 %}
+                <span class="badge bg-danger ms-auto" style="padding: 0.25em 0.6em; border-radius: 50rem; font-size: 0.72rem;">{{ my_appointments|length }}</span>
+                {% endif %}
+            </a>
+            <a onclick="switchTab('notifications')" class="menu-link" id="tab-btn-notifications">
+                <i class="bi bi-bell"></i> Notifications
+                {% if notifications and notifications|length > 0 %}
+                <span class="badge bg-danger ms-auto notif-badge" id="sidebar-notif-badge" style="padding: 0.25em 0.6em; border-radius: 50rem; font-size: 0.72rem;">{{ notifications|length }}</span>
+                {% endif %}
+            </a>
+            <a onclick="switchTab('profile')" class="menu-link" id="tab-btn-profile">
+                <i class="bi bi-person"></i> Profile
+            </a>
+        </div>
+        <div class="sidebar-footer">
+            <a href="{% url 'login' %}" class="btn-signout">
+                <i class="bi bi-box-arrow-left"></i> Sign Out
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content Panel -->
+    <main class="main-content">
+        <!-- Top Navbar -->
+        <header class="top-navbar">
+            <div></div>
+            <div class="topbar-actions">
+                <button class="action-icon-btn position-relative" onclick="switchTab('notifications')" id="topbar-notif-btn" title="Notifications">
+                    <i class="bi bi-bell"></i>
+                    {% if notifications and notifications|length > 0 %}
+                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger notif-badge" id="topbar-notif-badge" style="font-size: 0.65rem; padding: 0.25em 0.45em;">
+                        {{ notifications|length }}
+                    </span>
+                    {% endif %}
+                </button>
+                <div class="profile-avatar-circle" onclick="switchTab('profile')">
+                    {{ profile.name|default:request.user.username|slice:":1"|upper }}
+                </div>
+            </div>
+        </header>
+
+        <!-- Dynamic Content Body -->
+        <div class="content-body">
+            {% if messages %}
+            <div class="mb-4">
+                {% for message in messages %}
+                <div class="alert alert-{% if message.tags == 'error' %}danger{% elif message.tags %}{{ message.tags }}{% else %}info{% endif %} alert-dismissible fade show shadow-sm" role="alert">
+                    <i class="bi bi-info-circle-fill me-2"></i>{{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            
+            <!-- TAB 1: Home Overview -->
+            <div class="tab-panel active" id="tab-panel-home">
+                <div class="custom-card">
+                    <h2 class="card-title-lg">Welcome back, {{ profile.name|default:request.user.username }}!</h2>
+                    <p class="card-subtitle-sm">Your health profile is active. Here is a summary of your blood donation status and requests.</p>
+                    
+                    {% if latest_emergency and profile.blood_group|upper == latest_emergency.blood_group|upper %}
+                    <div class="alert alert-danger d-flex align-items-center justify-content-between p-3 mb-4" style="border-radius: var(--border-radius-md); border-left: 5px solid var(--primary-red); background-color: #fff1f2; box-shadow: 0 4px 15px rgba(225, 29, 72, 0.08);">
+                        <div class="d-flex align-items-center gap-3">
+                           <div class="bg-danger text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 42px; height: 42px; font-size: 1.25rem;">
+                               <i class="bi bi-exclamation-triangle-fill"></i>
+                           </div>
+                           <div class="text-start">
+                               <strong class="text-danger d-block">🚨 Hospital Emergency Blood Request Active</strong>
+                               <span class="text-dark small">Hospital <strong>{{ latest_emergency.HOSPITAL.hospital_name }}</strong> urgently requires <strong>{{ latest_emergency.blood_group }}</strong> blood ({% if 'unit' in latest_emergency.units_required|lower %}{{ latest_emergency.units_required }}{% else %}{{ latest_emergency.units_required }} units{% endif %}){% if latest_emergency.required_date %} by <strong class="text-danger">{{ latest_emergency.required_date }}</strong>{% endif %}.</span>
+                           </div>
+                        </div>
+                        <button onclick="switchTab('verified'); selectRequest('{{ latest_emergency.id }}', '{{ latest_emergency.blood_group }}', '{{ latest_emergency.units_required }}', '{{ latest_emergency.HOSPITAL.hospital_name|escapejs }}', '{{ latest_emergency.location|escapejs }}', '{{ latest_emergency.created_at|escapejs }}', '{{ latest_emergency.patient_name|escapejs }}', '{{ latest_emergency.age|default:"null" }}', '{{ latest_emergency.description|escapejs }}', '{{ latest_emergency.emergency }}', 'emergency', '{{ latest_emergency.required_date|default:"Immediate"|escapejs }}')" class="btn btn-danger btn-sm fw-bold px-3 py-2" style="border-radius: 0.5rem; white-space: nowrap;">
+                           View Request
+                        </button>
+                    </div>
+                    {% endif %}
+
+                    <div class="metrics-grid">
+                        <div class="metric-card" onclick="switchTab('myrequests')" style="cursor: pointer;" title="Click to view and track your blood requests">
+                            <div class="metric-info">
+                                <h5>Active Requests</h5>
+                                <h2>{{ my_requests|length }}</h2>
+                            </div>
+                            <div class="metric-icon-box bg-red-light">
+                                <i class="bi bi-file-earmark-medical"></i>
+                            </div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-info">
+                                <h5>Total Donations</h5>
+                                <h2>{{ donations|length }}</h2>
+                            </div>
+                            <div class="metric-icon-box bg-green-light">
+                                <i class="bi bi-heart-fill"></i>
+                            </div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-info">
+                                <h5>Eligibility Status</h5>
+                                {% if not is_eligible %}
+                                <h6 class="mt-2 text-danger fw-bold">NOT ELIGIBLE</h6>
+                                {% else %}
+                                <h6 class="mt-2 text-success fw-bold">ELIGIBLE</h6>
+                                {% endif %}
+                            </div>
+                            <div class="metric-icon-box bg-blue-light">
+                                <i class="bi bi-heart-pulse"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-3 flex-wrap">
+                        <button class="btn-view-requests border-0" data-bs-toggle="modal" data-bs-target="#createBloodRequestModal">
+                            <i class="bi bi-plus-circle-fill"></i> Create Blood Request
+                        </button>
+                        <button onclick="switchTab('verified')" class="btn-view-requests">
+                            View Available Requests <i class="bi bi-arrow-right"></i>
+                        </button>
+                        <button onclick="switchTab('eligibility')" class="btn-decline-request" style="max-width: 250px;">
+                            Check Donation Eligibility
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: Verified Requests (UI Format 13) -->
+            <div class="tab-panel" id="tab-panel-verified">
+                <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+                    <div>
+                        <h2 class="card-title-lg mb-1">Blood Requests</h2>
+                        <p class="card-subtitle-sm mb-0">Please review the request details carefully before accepting.</p>
+                    </div>
+                    <button class="btn btn-danger btn-sm fw-bold px-3 py-2 d-flex align-items-center gap-2 shadow-sm" data-bs-toggle="modal" data-bs-target="#createBloodRequestModal" style="border-radius: var(--border-radius-md); font-size: 0.95rem; background-color: var(--primary-red); border-color: var(--primary-red);">
+                        <i class="bi bi-plus-circle-fill"></i> Create Blood Request
+                    </button>
+                </div>
+
+                {% if verified_requests %}
+                <div class="row g-4">
+                    <!-- List of Verified Requests on Left -->
+                    <div class="col-lg-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h6 class="text-uppercase text-muted fw-bold mb-0 small" style="letter-spacing: 0.05em;">Available Requests Feed</h6>
+                        </div>
+                        
+                        <div class="mb-3 d-flex flex-wrap gap-2">
+                            <button class="btn btn-sm filter-btn active filter-all" onclick="filterFeed('all', this)">All</button>
+                            <button class="btn btn-sm filter-btn filter-emergency" onclick="filterFeed('emergency', this)"><i class="bi bi-exclamation-triangle-fill text-danger me-1"></i>Emergency</button>
+                            <button class="btn btn-sm filter-btn filter-verified" onclick="filterFeed('verified', this)"><i class="bi bi-shield-check text-success me-1"></i>Hospital Verified</button>
+                            <button class="btn btn-sm filter-btn filter-normal" onclick="filterFeed('normal', this)"><i class="bi bi-clock-history text-primary me-1"></i>Normal</button>
+                        </div>
+
+                        <div class="requests-selection-list">
+                            {% for req in verified_requests %}
+                            <div class="request-select-card {% if forloop.first %}active{% endif %} {% if req.PATIENT.LOGIN.username == 'hospital_emergency' %}card-type-emergency{% elif req.request_status == 'APPROVED' %}card-type-verified{% else %}card-type-normal{% endif %}" 
+                                 data-type="{% if req.PATIENT.LOGIN.username == 'hospital_emergency' %}emergency{% elif req.request_status == 'APPROVED' %}verified{% else %}normal{% endif %}"
+                                 onclick="selectRequest('{{ req.id }}', '{{ req.blood_group }}', '{{ req.units_required }}', '{{ req.HOSPITAL.hospital_name|escapejs }}', '{{ req.location|escapejs }}', '{{ req.created_at|escapejs }}', '{{ req.patient_name|escapejs }}', '{{ req.age|default:'null' }}', '{{ req.description|escapejs }}', '{{ req.emergency }}', '{% if req.PATIENT.LOGIN.username == 'hospital_emergency' %}emergency{% elif req.request_status == 'APPROVED' %}verified{% else %}normal{% endif %}', '{{ req.required_date|default:'Immediate'|escapejs }}', this)">
+                                <div class="request-select-header">
+                                    <h5 class="request-select-title">
+                                        Patient: {{ req.patient_name|default:'Unknown' }}
+                                    </h5>
+                                    <span class="badge bg-danger rounded-pill px-2.5 py-1 fw-bold">{{ req.blood_group }}</span>
+                                </div>
+                                
+                                <div class="d-flex align-items-center justify-content-between my-2">
+                                    {% if req.PATIENT.LOGIN.username == 'hospital_emergency' %}
+                                        <span class="badge-pill-emergency"><i class="bi bi-exclamation-triangle-fill me-1"></i> Emergency</span>
+                                    {% elif req.request_status == 'APPROVED' %}
+                                        <span class="badge-pill-verified"><i class="bi bi-shield-check me-1"></i> Hospital Verified</span>
+                                    {% else %}
+                                        <span class="badge-pill-normal"><i class="bi bi-clock-history me-1"></i> Normal Request</span>
+                                    {% endif %}
+                                </div>
+
+                                <div class="request-select-info">
+                                    <span><i class="bi bi-hospital me-1"></i>{{ req.HOSPITAL.hospital_name }}</span>
+                                    <span><i class="bi bi-calendar3 me-1"></i>{{ req.created_at }}</span>
+                                </div>
+                                <div class="mt-2 pt-1 border-top d-flex align-items-center justify-content-between text-muted" style="font-size: 0.8rem;">
+                                    <span class="text-danger fw-semibold"><i class="bi bi-calendar-check-fill me-1"></i>Required By: {{ req.required_date|default:'Immediate' }}</span>
+                                    <span><i class="bi bi-droplet-half me-1"></i>{{ req.units_required }}</span>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Details Card on Right -->
+                    <div class="col-lg-8">
+                        <div class="verified-requests-grid" id="details-content-grid">
+                            <!-- Left Card: Patient Requirements -->
+                            <div class="custom-card m-0" style="padding: 1.75rem;">
+                                <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+                                    <h5 class="fw-bold m-0" style="font-size: 1.05rem; letter-spacing: 0.03em; color: #4b5563;">
+                                        <i class="bi bi-file-earmark-text-fill text-danger me-2"></i>PATIENT REQUIREMENTS
+                                    </h5>
+                                    {% if verified_requests.0.PATIENT.LOGIN.username == 'hospital_emergency' %}
+                                    <span class="badge-emergency" id="det-type-badge"><i class="bi bi-exclamation-triangle-fill me-1"></i> EMERGENCY</span>
+                                    {% elif verified_requests.0.request_status == 'APPROVED' %}
+                                    <span class="badge-verified" id="det-type-badge"><i class="bi bi-shield-check me-1"></i> HOSPITAL VERIFIED</span>
+                                    {% else %}
+                                    <span class="badge-normal" id="det-type-badge"><i class="bi bi-clock-history me-1"></i> NORMAL REQUEST</span>
+                                    {% endif %}
+                                </div>
+
+                                <div class="requirement-row">
+                                    <div class="requirement-label">
+                                        <i class="bi bi-droplet-fill"></i> Blood Group
+                                    </div>
+                                    <div class="requirement-value" id="det-blood-group" style="color: var(--primary-red); font-size: 1.1rem; font-weight: 700;">
+                                        {{ verified_requests.0.blood_group }}
+                                    </div>
+                                </div>
+
+                                <div class="requirement-row">
+                                    <div class="requirement-label">
+                                        <i class="bi bi-calculator"></i> Units Required
+                                    </div>
+                                    <div class="requirement-value" id="det-units">
+                                        {{ verified_requests.0.units_required }}
+                                    </div>
+                                </div>
+
+                                <div class="requirement-row">
+                                    <div class="requirement-label">
+                                        <i class="bi bi-hospital"></i> Hospital
+                                    </div>
+                                    <div class="requirement-value" id="det-hospital">
+                                        {{ verified_requests.0.HOSPITAL.hospital_name }}
+                                    </div>
+                                </div>
+
+                                <div class="requirement-row">
+                                    <div class="requirement-label">
+                                        <i class="bi bi-geo-alt-fill"></i> Location
+                                    </div>
+                                    <div class="requirement-value" id="det-location">
+                                        {{ verified_requests.0.location }}
+                                    </div>
+                                </div>
+
+                                <div class="requirement-row">
+                                    <div class="requirement-label">
+                                        <i class="bi bi-calendar-event"></i> Request Date & Time
+                                    </div>
+                                    <div class="requirement-value text-muted" id="det-date">
+                                        {{ verified_requests.0.created_at }}
+                                    </div>
+                                </div>
+
+                                <div class="requirement-row">
+                                    <div class="requirement-label">
+                                        <i class="bi bi-calendar-check-fill text-danger"></i> Required Date
+                                    </div>
+                                    <div class="requirement-value fw-semibold text-danger" id="det-required-date">
+                                        {{ verified_requests.0.required_date|default:'Immediate' }}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Right Action Box -->
+                            <div class="right-action-panel">
+                                {% if not is_eligible %}
+                                <div class="alert alert-danger mb-4 small fw-semibold text-start">
+                                    <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                                    {{ ineligible_reason|default:"You are currently not eligible to donate. You can accept requests once eligible." }}
+                                </div>
+                                {% elif has_active_request %}
+                                <div class="alert alert-warning mb-4 small fw-semibold text-start">
+                                    <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                                    You have an active blood request. You cannot accept other blood requests until your request is completed.
+                                </div>
+                                {% else %}
+                                <div class="form-check mb-4">
+                                    <input class="form-check-input" type="checkbox" id="confirmAvailability" onchange="toggleAcceptButton()">
+                                    <label class="form-check-label text-muted small fw-semibold" for="confirmAvailability" style="line-height: 1.4;">
+                                        I confirm I am currently available and fit to donate blood at the specified location.
+                                    </label>
+                                </div>
+                                {% endif %}
+
+                                <form action="{% url 'accept_blood_request' %}" method="POST" id="acceptRequestForm">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="request_id" id="accept_request_id" value="{{ verified_requests.0.id }}">
+                                    <button type="submit" class="btn-accept-request" id="btnAcceptRequest" disabled style="width: 100%;">
+                                        <i class="bi bi-check-lg me-1"></i> Accept Request
+                                    </button>
+                                </form>
+                                
+                                <button class="btn-decline-request mt-2" onclick="alert('Request declined. You can view other available requests in the feed.')">
+                                    <i class="bi bi-x-lg me-1"></i> Decline Request
+                                </button>
+
+                                <div class="text-center mt-3">
+                                    <span class="text-muted" style="font-size: 0.75rem; font-style: italic;">
+                                       <!-- *Declining emergency requests won't affect your donor grade.-->
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Plane Surface when filter has no requests -->
+                        <div id="details-plane-surface" class="custom-card m-0" style="display: none; min-height: 450px; border-radius: var(--border-radius-lg); background: #ffffff; border: 1px solid #eef0f3;"></div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="custom-card text-center py-5">
+                    <div class="empty-state">
+                        <i class="bi bi-file-earmark-medical"></i>
+                        <h6>No Verified Blood Requests</h6>
+                        <p>There are currently no verified active blood requests in your area.</p>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- TAB 3: My Requests (UI Format 16) -->
+            <div class="tab-panel" id="tab-panel-myrequests">
+                <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+                    <div>
+                        <h2 class="card-title-lg mb-1">My Blood Requests</h2>
+                        <p class="card-subtitle-sm mb-0">Manage, track, and monitor all blood requests you have submitted.</p>
+                    </div>
+                    <button class="btn btn-danger btn-sm fw-bold px-3 py-2 d-flex align-items-center gap-2 shadow-sm" data-bs-toggle="modal" data-bs-target="#createBloodRequestModal" style="border-radius: var(--border-radius-md); font-size: 0.95rem; background-color: var(--primary-red); border-color: var(--primary-red);">
+                        <i class="bi bi-plus-circle-fill"></i> Raise New Request
+                    </button>
+                </div>
+
+                {% if my_requests %}
+                <div class="row g-4">
+                    <!-- Left: Scrollable List of User's Requests -->
+                    <div class="col-lg-5">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h6 class="text-uppercase text-muted fw-bold mb-0 small" style="letter-spacing: 0.05em;">Your Requests History</h6>
+                            <span class="badge bg-light text-dark border">{{ my_requests|length }} total</span>
+                        </div>
+
+                        <div class="my-requests-list" id="myRequestsListContainer">
+                            {% for req in my_requests %}
+                            <div class="my-request-card {% if forloop.first %}active{% endif %} status-{{ req.request_status|lower }}"
+                                 data-status="{{ req.request_status }}"
+                                 id="myreq-card-{{ req.id }}"
+                                 onclick="selectMyRequest('{{ req.id }}', 'REQ-10{{ req.id }}', '{{ req.blood_group }}', '{{ req.units_required }}', '{{ req.HOSPITAL.hospital_name|escapejs }}', '{{ req.location|escapejs }}', '{{ req.created_at }}', '{{ req.patient_name|escapejs }}', '{{ req.age|default:'N/A' }}', '{{ req.required_date|default:'N/A' }}', '{{ req.description|escapejs }}', '{{ req.request_status }}', '{{ req.verified_at|default:'' }}', '{% if req.document %}{{ req.document.url }}{% endif %}', {{ req.accepted_count }}, {% if req.is_creator %}true{% else %}false{% endif %}, this)">
+                                
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <span class="badge bg-danger rounded-pill px-2.5 py-1 fw-bold fs-6">{{ req.blood_group }}</span>
+                                    <div>
+                                        {% if req.request_status|upper == 'PENDING' %}
+                                            <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle fw-semibold"><i class="bi bi-clock-history me-1"></i> Pending Verification</span>
+                                        {% elif req.request_status|upper == 'APPROVED' or req.request_status|upper == 'ACTIVE' or req.request_status|upper == 'PUBLISHED' %}
+                                            <span class="badge bg-success-subtle text-success border border-success-subtle fw-semibold"><i class="bi bi-check-circle-fill me-1"></i> Verified & Active</span>
+                                        {% elif req.request_status|upper == 'COMPLETED' or req.request_status|upper == 'DISPATCHED' %}
+                                            <span class="badge bg-success-subtle text-success border border-success-subtle fw-semibold"><i class="bi bi-check-circle-fill me-1"></i> Fulfilled</span>
+                                        {% elif req.request_status|upper == 'REJECTED' %}
+                                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle fw-semibold"><i class="bi bi-x-circle-fill me-1"></i> Rejected</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary-subtle text-secondary border fw-semibold">{{ req.request_status }}</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+
+                                <div class="fw-bold text-dark fs-6 mb-1">
+                                    {{ req.patient_name|default:'Patient' }} <span class="text-muted fw-normal">· {{ req.units_required }}</span>
+                                </div>
+
+                                <div class="text-muted small mb-1">
+                                    <i class="bi bi-hospital text-danger me-1"></i> {{ req.HOSPITAL.hospital_name }}
+                                </div>
+
+                                <div class="d-flex justify-content-between align-items-center text-muted small mt-2 pt-2 border-top">
+                                    <span><i class="bi bi-calendar3 me-1"></i> {{ req.created_at }}</span>
+                                    <span class="text-danger fw-semibold"><i class="bi bi-calendar-check-fill me-1"></i> Needed by: {{ req.required_date|default:'Immediate' }}</span>
+                                    <span class="text-secondary fw-semibold">#REQ-10{{ req.id }}</span>
+                                </div>
+
+                                {% if req.accepted_count > 0 %}
+                                <div class="mt-2">
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle small"><i class="bi bi-people-fill me-1"></i> {{ req.accepted_count }} Donor(s) Accepted</span>
+                                </div>
+                                {% endif %}
+
+                                <!-- Quick Delete Option before hospital verification - Only Creator -->
+                                {% if req.is_creator and req.request_status == 'PENDING' %}
+                                <div class="mt-2 pt-2 border-top d-flex justify-content-between align-items-center">
+                                    <span class="text-warning small fw-semibold"><i class="bi bi-shield-exclamation me-1"></i> Awaiting hospital review</span>
+                                    <button type="button" class="btn btn-outline-danger btn-sm py-1 px-2.5 d-flex align-items-center gap-1" style="font-size: 0.78rem; border-radius: 6px;" onclick="event.stopPropagation(); openDeleteModal('{{ req.id }}', 'REQ-10{{ req.id }}', '{{ req.blood_group }}', '{{ req.HOSPITAL.hospital_name|escapejs }}');">
+                                        <i class="bi bi-trash3-fill"></i> Delete Request
+                                    </button>
+                                </div>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Right: Detailed Tracker & Dynamic Live Status -->
+                    <div class="col-lg-7">
+                        <div class="custom-card m-0" style="padding: 1.75rem;">
+                            <!-- Header with ID, Status, and Delete Option if Pending and Creator -->
+                            <div class="d-flex justify-content-between align-items-start mb-3 flex-wrap gap-2 pb-3 border-bottom">
+                                <div>
+                                    <div class="d-flex align-items-center gap-2 mb-1">
+                                        <span class="req-id-badge m-0" id="myreq-det-id-badge">Active Request ID: REQ-10{{ my_requests.0.id }}</span>
+                                        <span id="myreq-det-status-badge">
+                                            {% if my_requests.0.request_status|upper == 'PENDING' %}
+                                                <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle fw-semibold">Pending Verification</span>
+                                            {% elif my_requests.0.request_status|upper == 'APPROVED' or my_requests.0.request_status|upper == 'ACTIVE' or my_requests.0.request_status|upper == 'PUBLISHED' %}
+                                                <span class="badge bg-success-subtle text-success border border-success-subtle fw-semibold">Verified & Active</span>
+                                            {% elif my_requests.0.request_status|upper == 'COMPLETED' or my_requests.0.request_status|upper == 'DISPATCHED' %}
+                                                <span class="badge bg-success-subtle text-success border border-success-subtle fw-semibold"><i class="bi bi-check-circle-fill me-1"></i> Fulfilled</span>
+                                            {% elif my_requests.0.request_status|upper == 'REJECTED' %}
+                                                <span class="badge bg-danger-subtle text-danger border border-danger-subtle fw-semibold">Rejected</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary-subtle text-secondary border fw-semibold">{{ my_requests.0.request_status }}</span>
+                                            {% endif %}
+                                        </span>
+                                    </div>
+                                    <h3 class="card-title-lg m-0" id="myreq-det-patient-title">{{ my_requests.0.patient_name|default:'Patient' }} · <span id="myreq-det-bg-text" class="text-danger">{{ my_requests.0.blood_group }}</span></h3>
+                                </div>
+
+                                <!-- Delete button in detail header if PENDING and Creator -->
+                                <button type="button" class="btn btn-outline-danger btn-sm px-3 py-1.5 fw-bold d-flex align-items-center gap-2" id="myreq-det-delete-btn" style="border-radius: var(--border-radius-md); display: {% if my_requests.0.request_status == 'PENDING' and my_requests.0.is_creator %}inline-flex{% else %}none{% endif %} !important;" onclick="openDeleteModalFromDetail();">
+                                    <i class="bi bi-trash3-fill"></i> Delete Request
+                                </button>
+                            </div>
+
+                            <!-- Delete Notice Banner if Pending and Creator -->
+                            <div class="alert alert-warning d-flex align-items-center justify-content-between p-3 mb-3 rounded-3" id="myreq-pending-alert" style="display: {% if my_requests.0.request_status == 'PENDING' and my_requests.0.is_creator %}flex{% else %}none{% endif %} !important;">
+                                <div class="d-flex align-items-center gap-2">
+                                    <i class="bi bi-info-circle-fill text-warning fs-5"></i>
+                                    <div>
+                                        <strong class="d-block small text-dark">Awaiting Hospital Verification</strong>
+                                        <span class="small text-muted">You can cancel/delete this request anytime before it is verified by the medical facility.</span>
+                                    </div>
+                                </div>
+                                <button type="button" class="btn btn-danger btn-sm fw-bold px-3 py-1.5 text-nowrap ms-2" style="border-radius: 6px; font-size: 0.82rem;" onclick="openDeleteModalFromDetail();">
+                                    <i class="bi bi-trash3-fill me-1"></i> Delete
+                                </button>
+                            </div>
+
+                            <!-- Request Details Grid -->
+                            <div class="bg-light p-3 rounded-3 border mb-4">
+                                <div class="row g-3 small">
+                                    <div class="col-sm-6">
+                                        <span class="text-muted d-block text-uppercase fw-semibold" style="font-size: 0.72rem;">Medical Facility</span>
+                                        <strong class="text-dark" id="myreq-det-hospital">{{ my_requests.0.HOSPITAL.hospital_name }}</strong>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <span class="text-muted d-block text-uppercase fw-semibold" style="font-size: 0.72rem;">Location</span>
+                                        <strong class="text-dark" id="myreq-det-location">{{ my_requests.0.location }}</strong>
+                                    </div>
+                                    <div class="col-sm-4">
+                                        <span class="text-muted d-block text-uppercase fw-semibold" style="font-size: 0.72rem;">Units Required</span>
+                                        <strong class="text-dark" id="myreq-det-units">{{ my_requests.0.units_required }}</strong>
+                                    </div>
+                                    <div class="col-sm-4">
+                                        <span class="text-muted d-block text-uppercase fw-semibold" style="font-size: 0.72rem;">Patient Age</span>
+                                        <strong class="text-dark" id="myreq-det-age">{{ my_requests.0.age|default:'N/A' }} yrs</strong>
+                                    </div>
+                                    <div class="col-sm-4">
+                                        <span class="text-muted d-block text-uppercase fw-semibold" style="font-size: 0.72rem;">Required By</span>
+                                        <strong class="text-dark" id="myreq-det-reqdate">{{ my_requests.0.required_date|default:'Immediate' }}</strong>
+                                    </div>
+                                    <div class="col-12 pt-2 border-top">
+                                        <span class="text-muted d-block text-uppercase fw-semibold" style="font-size: 0.72rem;">Clinical Reason / Notes</span>
+                                        <p class="text-secondary mb-0 mt-1" id="myreq-det-desc">{{ my_requests.0.description }}</p>
+                                    </div>
+                                    <div class="col-12 pt-2 border-top" id="myreq-det-doc-container" style="display: {% if my_requests.0.document %}block{% else %}none{% endif %};">
+                                        <span class="text-muted d-block text-uppercase fw-semibold" style="font-size: 0.72rem;">Medical Slip / Prescription</span>
+                                        <a href="{% if my_requests.0.document %}{{ my_requests.0.document.url }}{% endif %}" target="_blank" class="btn btn-outline-secondary btn-sm mt-1 py-1 px-2.5 d-inline-flex align-items-center gap-1" id="myreq-det-doc-link">
+                                            <i class="bi bi-file-earmark-medical text-danger"></i> View Uploaded Document
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Request Timeline -->
+                            <h5 class="fw-bold mb-3" style="font-size: 1.05rem;"><i class="bi bi-clock-fill text-danger me-2"></i>Request Timeline & Live Tracking</h5>
+                            
+                           <div class="timeline">
+                                <!-- 1. Request Submitted -->
+                                <div class="timeline-item">
+                                    <div class="timeline-badge completed" id="timeline-badge-1">
+                                        <i class="bi bi-check-lg"></i>
+                                    </div>
+                                    <div class="timeline-content">
+                                        <h6>Request Submitted</h6>
+                                        <p class="mb-0">Your request has been successfully registered in the system.</p>
+                                        <small class="text-muted" id="timeline-date-1">{{ my_requests.0.created_at }}</small>
+                                    </div>
+                                </div>
+
+                                <!-- 2. Hospital Verified -->
+                                <div class="timeline-item">
+                                    <div class="timeline-badge {% if my_requests.0.request_status|upper == 'APPROVED' or my_requests.0.request_status|upper == 'COMPLETED' or my_requests.0.request_status|upper == 'ACTIVE' or my_requests.0.request_status|upper == 'PUBLISHED' or my_requests.0.request_status|upper == 'DISPATCHED' %}completed{% elif my_requests.0.request_status|upper == 'REJECTED' %}bg-danger text-white{% elif my_requests.0.request_status|upper == 'PENDING' %}in-progress{% else %}pending{% endif %}" id="timeline-badge-2">
+                                        {% if my_requests.0.request_status|upper == 'APPROVED' or my_requests.0.request_status|upper == 'COMPLETED' or my_requests.0.request_status|upper == 'ACTIVE' or my_requests.0.request_status|upper == 'PUBLISHED' or my_requests.0.request_status|upper == 'DISPATCHED' %}
+                                            <i class="bi bi-check-lg"></i>
+                                        {% elif my_requests.0.request_status|upper == 'REJECTED' %}
+                                            <i class="bi bi-x-lg"></i>
+                                        {% elif my_requests.0.request_status|upper == 'PENDING' %}
+                                            <i class="bi bi-dot" style="font-size: 1.5rem; line-height: 0;"></i>
+                                        {% else %}
+                                            <i class="bi bi-circle"></i>
+                                        {% endif %}
+                                    </div>
+                                    <div class="timeline-content">
+                                        <h6>Hospital Verification</h6>
+                                        <div id="timeline-content-2">
+                                            {% if my_requests.0.request_status|upper == 'APPROVED' or my_requests.0.request_status|upper == 'COMPLETED' or my_requests.0.request_status|upper == 'ACTIVE' or my_requests.0.request_status|upper == 'PUBLISHED' or my_requests.0.request_status|upper == 'DISPATCHED' %}
+                                                <p class="mb-0">Medical facility confirmed and verified patient requirements.</p>
+                                                <small class="mt-1 d-inline-block text-success fw-semibold">HOSPITAL VERIFIED {% if my_requests.0.verified_at %}({{ my_requests.0.verified_at }}){% endif %}</small>
+                                            {% elif my_requests.0.request_status|upper == 'PENDING' %}
+                                                <p class="mb-0">Medical facility is verifying patient requirements. (Can be deleted prior to verification).</p>
+                                                <small class="mt-1 d-inline-block text-warning fw-semibold">IN PROGRESS</small>
+                                            {% elif my_requests.0.request_status|upper == 'REJECTED' %}
+                                                <p class="mb-0">Request has been rejected by the medical facility.</p>
+                                                <small class="mt-1 d-inline-block text-danger fw-semibold">REJECTED</small>
+                                            {% else %}
+                                                <p class="text-muted mb-0">Waiting for medical facility verification.</p>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 3. Published to Donors -->
+                                <div class="timeline-item">
+                                    <div class="timeline-badge {% if my_requests.0.request_status|upper == 'APPROVED' or my_requests.0.request_status|upper == 'COMPLETED' or my_requests.0.request_status|upper == 'ACTIVE' or my_requests.0.request_status|upper == 'PUBLISHED' or my_requests.0.request_status|upper == 'DISPATCHED' %}completed{% else %}pending{% endif %}" id="timeline-badge-3">
+                                        {% if my_requests.0.request_status|upper == 'APPROVED' or my_requests.0.request_status|upper == 'COMPLETED' or my_requests.0.request_status|upper == 'ACTIVE' or my_requests.0.request_status|upper == 'PUBLISHED' or my_requests.0.request_status|upper == 'DISPATCHED' %}
+                                            <i class="bi bi-check-lg"></i>
+                                        {% else %}
+                                            <i class="bi bi-circle"></i>
+                                        {% endif %}
+                                    </div>
+                                    <div class="timeline-content">
+                                        <h6>Broadcasted to Donors</h6>
+                                        <div id="timeline-content-3">
+                                            {% if my_requests.0.request_status|upper == 'APPROVED' or my_requests.0.request_status|upper == 'COMPLETED' or my_requests.0.request_status|upper == 'ACTIVE' or my_requests.0.request_status|upper == 'PUBLISHED' or my_requests.0.request_status|upper == 'DISPATCHED' %}
+                                                <p class="mb-0">Alerts sent to matching eligible donors within proximity.</p>
+                                                <small class="mt-1 d-inline-block text-success fw-semibold">BROADCASTED TO DONORS</small>
+                                            {% else %}
+                                                <p class="text-muted mb-0">Will be broadcasted once hospital completes verification.</p>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 4. Donor Accepted -->
+                                <div class="timeline-item">
+                                    <div class="timeline-badge {% if my_requests.0.accepted_count > 0 %}completed{% elif my_requests.0.request_status == 'APPROVED' %}in-progress{% else %}pending{% endif %}" id="timeline-badge-4">
+                                        {% if my_requests.0.accepted_count > 0 %}
+                                            <i class="bi bi-check-lg"></i>
+                                        {% elif my_requests.0.request_status == 'APPROVED' %}
+                                            <i class="bi bi-dot" style="font-size: 1.5rem; line-height: 0;"></i>
+                                        {% else %}
+                                            <i class="bi bi-circle"></i>
+                                        {% endif %}
+                                    </div>
+                                    <div class="timeline-content">
+                                        <h6>Donor Acceptance</h6>
+                                        <div id="timeline-content-4">
+                                            <div id="myreq-donors-container">
+                                                <!-- Dynamic container populated from hidden donor templates -->
+                                                {% if my_requests.0.accepted_count > 0 or my_requests.0.blood_bank_allocations_count > 0 %}
+                                                    <p class="mb-2">
+                                                        {% if my_requests.0.accepted_count > 0 and my_requests.0.blood_bank_allocations_count > 0 %}
+                                                            Donors & Blood Bank units for this request:
+                                                        {% elif my_requests.0.accepted_count > 0 %}
+                                                            Donors who have accepted this blood request:
+                                                        {% else %}
+                                                            Blood Bank units supplied for this request:
+                                                        {% endif %}
+                                                    </p>
+                                                    <div class="mb-2 small fw-semibold text-muted">Total Units: {{ my_requests.0.accepted_count|add:my_requests.0.blood_bank_units_count }}</div>
+                                                    
+                                                    <!-- 1. Accepted Donors (one by line) -->
+                                                    {% for resp in my_requests.0.accepted_responses %}
+                                                    <div class="timeline-donor-card mb-2">
+                                                        <div class="timeline-donor-info">
+                                                            <div class="timeline-donor-avatar"><i class="bi bi-person-fill"></i></div>
+                                                            <div class="timeline-donor-details">
+                                                                <h7>{{ resp.DONOR.USER.name }}</h7>
+                                                                <small class="text-muted d-block">Phone: {{ resp.DONOR.USER.phone }}</small>
+                                                            </div>
+                                                        </div>
+                                                        {% if resp.response_status == 'DONATED' %}
+                                                            <span class="badge bg-success text-white border border-success px-2.5 py-1 rounded-pill" style="font-size: 0.75rem; font-weight: 600;">
+                                                                <i class="bi bi-droplet-fill me-1"></i>Donated
+                                                            </span>
+                                                        {% elif resp.response_status == 'ASSIGNED' %}
+                                                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2.5 py-1 rounded-pill" style="font-size: 0.75rem; font-weight: 600;">
+                                                                <i class="bi bi-person-check-fill me-1"></i>Assigned by Hospital
+                                                            </span>
+                                                        {% else %}
+                                                            <span class="badge bg-success-subtle text-success border border-success-subtle px-2.5 py-1 rounded-pill" style="font-size: 0.75rem; font-weight: 600;">
+                                                                <i class="bi bi-check-circle-fill me-1"></i>Accepted
+                                                            </span>
+                                                        {% endif %}
+                                                    </div>
+                                                    {% endfor %}
+
+                                                    <!-- 2. Blood Bank Units (added under any accepted donor, one by line) -->
+                                                    {% for alloc in my_requests.0.blood_bank_allocations %}
+                                                    <div class="timeline-donor-card mb-2" style="border-left: 3px solid #0284c7; background: #f0f9ff;">
+                                                        <div class="timeline-donor-info">
+                                                            <div class="timeline-donor-avatar" style="background: #e0f2fe; color: #0284c7;"><i class="bi bi-hospital"></i></div>
+                                                            <div class="timeline-donor-details">
+                                                                <h7>{{ alloc.BLOOD_BANK.blood_bank_name }}</h7>
+                                                                <small class="text-muted d-block"><i class="bi bi-droplet-half text-danger me-1"></i>{{ alloc.units_allocated }} Unit{{ alloc.units_allocated|pluralize }} Supplied (Blood Bank)</small>
+                                                            </div>
+                                                        </div>
+                                                        <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle px-2.5 py-1 rounded-pill" style="font-size: 0.75rem; font-weight: 600;">
+                                                            <i class="bi bi-shield-check me-1"></i>Supplied by Blood Bank
+                                                        </span>
+                                                    </div>
+                                                    {% endfor %}
+
+                                                {% elif my_requests.0.request_status == 'APPROVED' %}
+                                                    <p class="mb-0">Waiting for eligible donors to accept your request.</p>
+                                                    <small class="mt-1 d-inline-block text-danger fw-semibold">IN PROGRESS</small>
+                                                {% else %}
+                                                    <p class="text-muted mb-0">Waiting for donor responses.</p>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 5. Donation Completed -->
+                                <div class="timeline-item">
+                                    <div class="timeline-badge {% if my_requests.0.request_status == 'COMPLETED' %}completed{% else %}pending{% endif %}" id="timeline-badge-5">
+                                        {% if my_requests.0.request_status == 'COMPLETED' %}
+                                            <i class="bi bi-check-lg"></i>
+                                        {% else %}
+                                            <i class="bi bi-circle"></i>
+                                        {% endif %}
+                                    </div>
+                                    <div class="timeline-content">
+                                        <h6>Donation / Transfusion Completed</h6>
+                                        <div id="timeline-content-5">
+                                            {% if my_requests.0.request_status == 'COMPLETED' %}
+                                                <p class="mb-0">Medical facility confirmed transfusion fulfillment.</p>
+                                                <small class="mt-1 d-inline-block text-success fw-semibold">FULFILLED</small>
+                                            {% else %}
+                                                <p class="text-muted mb-0">Waiting for hospital completion confirmation & transfusion recording.</p>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hidden Stores for Accepted Donors per Request -->
+                <div style="display: none;" id="myreq-all-donors-store">
+                    {% for req in my_requests %}
+                    <div id="myreq-donors-store-{{ req.id }}">
+                        {% if req.accepted_count > 0 or req.blood_bank_allocations_count > 0 %}
+                            <p class="mb-2">
+                                {% if req.accepted_count > 0 and req.blood_bank_allocations_count > 0 %}
+                                    Donors & Blood Bank units for this request:
+                                {% elif req.accepted_count > 0 %}
+                                    Donors who have accepted this blood request:
+                                {% else %}
+                                    Blood Bank units supplied for this request:
+                                {% endif %}
+                            </p>
+                            <div class="mb-2 small fw-semibold text-muted">Total Units: {{ req.accepted_count|add:req.blood_bank_units_count }}</div>
+                            
+                            <!-- 1. Accepted Donors (one by line) -->
+                            {% for resp in req.accepted_responses %}
+                            <div class="timeline-donor-card mb-2">
+                                <div class="timeline-donor-info">
+                                    <div class="timeline-donor-avatar"><i class="bi bi-person-fill"></i></div>
+                                    <div class="timeline-donor-details">
+                                        <h7>{{ resp.DONOR.USER.name }}</h7>
+                                        <small class="text-muted d-block">Phone: {{ resp.DONOR.USER.phone }}</small>
+                                    </div>
+                                </div>
+                                {% if resp.response_status == 'DONATED' %}
+                                    <span class="badge bg-success text-white border border-success px-2.5 py-1 rounded-pill" style="font-size: 0.75rem; font-weight: 600;">
+                                        <i class="bi bi-droplet-fill me-1"></i>Donated
+                                    </span>
+                                {% elif resp.response_status == 'ASSIGNED' %}
+                                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2.5 py-1 rounded-pill" style="font-size: 0.75rem; font-weight: 600;">
+                                        <i class="bi bi-person-check-fill me-1"></i>Assigned by Hospital
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle px-2.5 py-1 rounded-pill" style="font-size: 0.75rem; font-weight: 600;">
+                                        <i class="bi bi-check-circle-fill me-1"></i>Accepted
+                                    </span>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+
+                            <!-- 2. Blood Bank Units (added under any accepted donor, one by line) -->
+                            {% for alloc in req.blood_bank_allocations %}
+                            <div class="timeline-donor-card mb-2" style="border-left: 3px solid #0284c7; background: #f0f9ff;">
+                                <div class="timeline-donor-info">
+                                    <div class="timeline-donor-avatar" style="background: #e0f2fe; color: #0284c7;"><i class="bi bi-hospital"></i></div>
+                                    <div class="timeline-donor-details">
+                                        <h7>{{ alloc.BLOOD_BANK.blood_bank_name }}</h7>
+                                        <small class="text-muted d-block"><i class="bi bi-droplet-half text-danger me-1"></i>{{ alloc.units_allocated }} Unit{{ alloc.units_allocated|pluralize }} Supplied (Blood Bank)</small>
+                                    </div>
+                                </div>
+                                <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle px-2.5 py-1 rounded-pill" style="font-size: 0.75rem; font-weight: 600;">
+                                    <i class="bi bi-shield-check me-1"></i>Supplied by Blood Bank
+                                </span>
+                            </div>
+                            {% endfor %}
+
+                        {% elif req.request_status == 'APPROVED' %}
+                            <p class="mb-0">Waiting for eligible donors to accept your request.</p>
+                            <small class="mt-1 d-inline-block text-danger fw-semibold">IN PROGRESS</small>
+                        {% elif req.request_status == 'PENDING' %}
+                            <p class="text-muted mb-0">Waiting for medical facility verification.</p>
+                        {% elif req.request_status == 'REJECTED' %}
+                            <p class="text-muted mb-0">Request was rejected by medical facility.</p>
+                        {% else %}
+                            <p class="text-muted mb-0">No active donor responses.</p>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+
+                {% else %}
+                <div class="custom-card text-center py-5">
+                    <div class="empty-state">
+                        <i class="bi bi-file-earmark-medical text-danger" style="font-size: 3.5rem;"></i>
+                        <h5 class="fw-bold mt-3">No Blood Requests Found</h5>
+                        <p class="text-muted">You haven't submitted any blood requests yet. Submit a request if you or a patient urgently requires blood.</p>
+                        <div class="mt-4 d-flex justify-content-center gap-3">
+                            <button class="btn btn-danger px-4 py-2.5 fw-bold d-inline-flex align-items-center gap-2 shadow-sm" data-bs-toggle="modal" data-bs-target="#createBloodRequestModal" style="border-radius: var(--border-radius-md); background-color: var(--primary-red); border-color: var(--primary-red);">
+                                <i class="bi bi-plus-circle-fill"></i> Raise Blood Request
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- TAB 4: Donation History -->
+            <div class="tab-panel" id="tab-panel-history">
+                <div class="custom-card">
+                    <h2 class="card-title-lg">Donation History</h2>
+                    <p class="card-subtitle-sm">A record of your past blood donations.</p>
+
+                    {% if donations %}
+                    <div class="table-responsive">
+                        <table class="table table-custom">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Blood Bank / Hospital</th>
+                                    <th>Blood Group</th>
+                                    <th>Units Donated</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for donation in donations %}
+                                <tr>
+                                    <td>{{ donation.donation_date }}</td>
+                                    <td>{% if donation.BLOOD_BANK %}{{ donation.BLOOD_BANK.blood_bank_name }}{% elif donation.HOSPITAL %}{{ donation.HOSPITAL.hospital_name }}{% else %}{{ donation.BLOOD_REQUEST.HOSPITAL.hospital_name|default:'Hospital / Medical Center' }}{% endif %}</td>
+                                    <td><strong>{{ donation.blood_group }}</strong></td>
+                                    <td>{{ donation.display_units }}</td>
+                                    <td><span class="badge-status success"><i class="bi bi-check-circle-fill me-1"></i>Completed</span></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="empty-state">
+                        <i class="bi bi-heartbreak"></i>
+                        <h6>No Donation History Found</h6>
+                        <p>You haven't recorded any donations yet. Become a donor to start your journey!</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- TAB 5: Eligibility Status (UI Format 12) -->
+            <div class="tab-panel" id="tab-panel-eligibility">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h2 class="card-title-lg">Donor Eligibility Status</h2>
+                        <p class="card-subtitle-sm">Here's your current donation eligibility information.</p>
+                    </div>
+                </div>
+
+                <div class="row g-4">
+                    <!-- Left Center Info Card -->
+                    <div class="col-lg-7">
+                        <div class="custom-card text-center m-0" style="padding: 3rem 2rem;">
+                            <div class="eligibility-circle-container">
+                                {% if not is_eligible %}
+                                <div class="eligibility-circle">
+                                    <i class="bi bi-x-lg"></i>
+                                </div>
+                                {% else %}
+                                <div class="eligibility-circle">
+                                    <i class="bi bi-check-lg"></i>
+                                </div>
+                                {% endif %}
+                            </div>
+                            
+                            {% if not is_eligible %}
+                            <span class="badge-eligible bg-danger text-white" style="background-color: var(--primary-red) !important;">NOT ELIGIBLE</span>
+                            <h3 class="fw-bold text-dark mt-2 mb-3" style="font-size: 1.25rem;">
+                                {{ ineligible_reason|default:"You are currently not eligible to donate or accept blood requests." }}
+                            </h3>
+                            {% else %}
+                            <span class="badge-eligible">ELIGIBLE</span>
+                            <h3 class="fw-bold text-dark mt-2 mb-3" style="font-size: 1.55rem;">
+                                You are Eligible to Donate. Thank you for being a lifesaver!
+                            </h3>
+                            {% endif %}
+
+                            <div class="eligibility-bar"></div>
+                        </div>
+                    </div>
+
+                    <!-- Right Info Stack -->
+                    <div class="col-lg-5">
+                        <div class="right-stat-card">
+                            <div class="right-stat-icon text-danger">
+                                <i class="bi bi-droplet-fill"></i>
+                            </div>
+                            <div class="right-stat-info">
+                                <small>Blood Group</small>
+                                <h6>{{ profile.blood_group|default:'O+' }}</h6>
+                            </div>
+                        </div>
+
+                        <div class="right-stat-card">
+                            <div class="right-stat-icon text-secondary">
+                                <i class="bi bi-calendar3"></i>
+                            </div>
+                            <div class="right-stat-info">
+                                <small>Last Donation</small>
+                                <h6>{{ donor_profile.last_donation_date|default:'--/--/----' }}</h6>
+                            </div>
+                        </div>
+
+                        {% if not is_eligible %}
+                        <div class="right-stat-card">
+                            <div class="right-stat-icon text-success">
+                                <i class="bi bi-calendar-check"></i>
+                            </div>
+                            <div class="right-stat-info">
+                                <small>Next Eligible</small>
+                                <h6>{{ next_eligible_date|default:'--/--/----' }}</h6>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <div class="right-stat-card">
+                            <div class="right-stat-icon text-primary">
+                                <i class="bi bi-trophy-fill"></i>
+                            </div>
+                            <div class="right-stat-info">
+                                <small>Total Donations</small>
+                                <h6>{{ donations|length }} Times <span class="text-muted fw-normal" style="font-size: 0.8rem;">(Beginner)</span></h6>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mt-4">
+                    <div class="col-12 d-flex flex-wrap gap-3 align-items-center">
+                        <button onclick="switchTab('appointments')" class="btn-appointments-cta" id="btn-eligibility-appointments">
+                            <i class="bi bi-calendar2-heart-fill"></i> Appointments
+                        </button>
+                        <button onclick="switchTab('verified')" class="btn-view-requests">
+                            View Available Requests <i class="bi bi-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB: Appointments (UI based on user mockup) -->
+            <div class="tab-panel" id="tab-panel-appointments">
+                <!-- Hero Card -->
+                <div class="appointment-hero-card">
+                    <div class="appointment-hero-content">
+                        <span class="badge-save-life">
+                            <i class="bi bi-heart-pulse-fill"></i> SAVE A LIFE TODAY
+                        </span>
+                        <h1 class="appointment-hero-title">
+                            Schedule Your <span class="highlight-italic">Life-Saving</span><br>Donation
+                        </h1>
+                        <p class="appointment-hero-subtitle">
+                            Every drop counts. Your contribution can provide critical support for emergency surgeries, cancer treatments, and chronic illnesses.
+                        </p>
+                    </div>
+                    <div class="appointment-hero-img-wrap">
+                        <img src="{% static 'images/appointment_hero.jpg' %}" alt="Donation Clinic" class="appointment-hero-img">
+                    </div>
+                </div>
+
+                <!-- Appointment Details Form Card -->
+                <div class="appointment-form-card mb-4">
+                    <div class="d-flex align-items-center gap-3 mb-4">
+                        <div class="appointment-header-badge">
+                            <i class="bi bi-calendar-event"></i>
+                        </div>
+                        <div>
+                            <h4 class="fw-bold mb-1" style="color: #111827; font-size: 1.35rem;">Appointment Details</h4>
+                            <p class="text-muted small mb-0">Fill in the information below to reserve your slot.</p>
+                        </div>
+                    </div>
+
+                    {% if not can_apply_appointment %}
+                    <div class="alert alert-danger border-0 p-3 mb-4 rounded-3 d-flex align-items-start gap-3 shadow-sm" style="background: linear-gradient(135deg, #fff5f5 0%, #fee2e2 100%); border-left: 4px solid #b91c1c !important;">
+                        <i class="bi bi-exclamation-triangle-fill text-danger fs-4 flex-shrink-0 mt-1"></i>
+                        <div>
+                            <strong class="text-danger d-block mb-1 fs-6">Appointment Booking Restricted</strong>
+                            <p class="text-dark small mb-2">{{ appointment_blocked_reason }}</p>
+                            {% if has_active_request %}
+                            <a href="javascript:void(0)" onclick="switchTab('myrequests')" class="btn btn-sm btn-outline-danger fw-semibold px-2.5 py-1" style="border-radius: 6px; font-size: 0.8rem;">
+                                View Active Requests <i class="bi bi-arrow-right ms-1"></i>
+                            </a>
+                            {% elif not is_eligible %}
+                            <a href="javascript:void(0)" onclick="switchTab('eligibility')" class="btn btn-sm btn-outline-danger fw-semibold px-2.5 py-1" style="border-radius: 6px; font-size: 0.8rem;">
+                                View Eligibility Status <i class="bi bi-arrow-right ms-1"></i>
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <form id="appointmentForm" method="POST" action="{% url 'request_appointment' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="is_ajax" value="1">
+                        <input type="hidden" name="purpose" value="Voluntary Blood Donation">
+
+                        <fieldset {% if not can_apply_appointment %}disabled style="opacity: 0.65;"{% endif %}>
+                            <!-- Select Blood Bank -->
+                            <div class="mb-4">
+                                <label class="form-label fw-semibold text-dark small mb-2">Select Blood Bank</label>
+                                <div class="appointment-input-wrap">
+                                    <i class="bi bi-geo-alt appointment-input-icon"></i>
+                                    <select name="blood_bank_id" id="blood_bank_id" class="appointment-control" required>
+                                        <option value="" disabled selected>Choose a nearby facility...</option>
+                                        {% for bb in all_bloodbanks %}
+                                        <option value="{{ bb.id }}">{{ bb.blood_bank_name }} &bull; {{ bb.address }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Preferred Date & Preferred Time Slot -->
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold text-dark small mb-2">Preferred Date</label>
+                                    <div class="appointment-input-wrap">
+                                        <i class="bi bi-calendar3 appointment-input-icon"></i>
+                                        <input type="date" name="appointment_date" id="appointment_date" class="appointment-control" min="{{ today_date }}" value="{{ today_date }}" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold text-dark small mb-2">Preferred Time Slot</label>
+                                    <div class="appointment-input-wrap">
+                                        <i class="bi bi-clock appointment-input-icon"></i>
+                                        <select name="time_slot" id="appointment_time_slot" class="appointment-control" required>
+                                            <option value="" disabled selected>Select a time...</option>
+                                            <option value="09:00 AM - 10:00 AM">09:00 AM - 10:00 AM</option>
+                                            <option value="10:00 AM - 11:00 AM">10:00 AM - 11:00 AM</option>
+                                            <option value="11:00 AM - 12:00 PM">11:00 AM - 12:00 PM</option>
+                                            <option value="01:00 PM - 02:00 PM">01:00 PM - 02:00 PM</option>
+                                            <option value="02:00 PM - 03:00 PM">02:00 PM - 03:00 PM</option>
+                                            <option value="03:00 PM - 04:00 PM">03:00 PM - 04:00 PM</option>
+                                            <option value="04:00 PM - 05:00 PM">04:00 PM - 05:00 PM</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Optional Notes -->
+                            <div class="mb-4">
+                                <label class="form-label fw-semibold text-dark small mb-2">Optional Notes</label>
+                                <textarea name="notes" id="appointment_notes" class="appointment-textarea" rows="3" placeholder="Any medical conditions, allergies, or special requirements we should know about?"></textarea>
+                            </div>
+                        </fieldset>
+
+                        <!-- Submit Button -->
+                        <div class="mt-4">
+                            {% if can_apply_appointment %}
+                            <button type="submit" id="btnRequestAppointment" class="btn-request-appointment">
+                                Request Appointment <i class="bi bi-arrow-right ms-2"></i>
+                            </button>
+                            {% else %}
+                            <button type="button" class="btn btn-secondary px-4 py-2.5 fw-bold" disabled style="border-radius: 50px; cursor: not-allowed;" title="{{ appointment_blocked_reason }}">
+                                <i class="bi bi-slash-circle me-1"></i> Booking Restricted
+                            </button>
+                            {% endif %}
+                        </div>
+                    </form>
+                </div>
+
+                <!-- My Appointments History Card -->
+                <div class="appointment-form-card">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div>
+                            <h5 class="fw-bold mb-0 text-dark">
+                                <i class="bi bi-journal-medical text-danger me-2"></i> My Appointment History
+                            </h5>
+                            <small class="text-muted">Track confirmation status and manage your scheduled visits.</small>
+                        </div>
+                        <span class="badge bg-light text-muted border px-3 py-1.5 fw-medium">{{ my_appointments|length }} Appointment(s)</span>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="small text-muted fw-semibold">Blood Bank</th>
+                                    <th class="small text-muted fw-semibold">Date</th>
+                                    <th class="small text-muted fw-semibold">Time Slot</th>
+                                    <th class="small text-muted fw-semibold">Status</th>
+                                    <th class="small text-muted fw-semibold text-end">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for appt in my_appointments %}
+                                <tr>
+                                    <td>
+                                        <strong class="text-dark">{{ appt.BLOOD_BANK.blood_bank_name }}</strong>
+                                        <div class="small text-muted">{{ appt.BLOOD_BANK.address }}</div>
+                                    </td>
+                                    <td>{{ appt.appointment_date }}</td>
+                                    <td><span class="badge bg-light text-dark border">{{ appt.time_slot }}</span></td>
+                                    <td>
+                                        {% if appt.status == 'APPROVED' %}
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle px-2.5 py-1.5 fw-semibold">
+                                            <i class="bi bi-check-circle-fill me-1"></i> Confirmed
+                                        </span>
+                                        {% elif appt.status == 'PENDING' %}
+                                        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-2.5 py-1.5 fw-semibold">
+                                            <i class="bi bi-hourglass-split me-1"></i> Awaiting Confirmation
+                                        </span>
+                                        {% elif appt.status == 'REJECTED' %}
+                                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2.5 py-1.5 fw-semibold">
+                                            <i class="bi bi-x-circle-fill me-1"></i> Rejected
+                                        </span>
+                                        {% elif appt.status == 'CANCELLED' %}
+                                        <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle px-2.5 py-1.5 fw-semibold">
+                                            Cancelled
+                                        </span>
+                                        {% elif appt.status == 'COMPLETED' or appt.status == 'DONATED' %}
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle px-2.5 py-1.5 fw-semibold">
+                                            <i class="bi bi-heart-fill text-danger me-1"></i> Donated
+                                        </span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-end">
+                                        {% if appt.status == 'PENDING' or appt.status == 'APPROVED' %}
+                                        <a href="{% url 'cancel_appointment' appt.id %}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure you want to cancel this appointment?')">
+                                            Cancel
+                                        </a>
+                                        {% else %}
+                                        <span class="text-muted small">&mdash;</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted py-4">
+                                        <i class="bi bi-calendar-check fs-2 d-block mb-1 text-secondary"></i>
+                                        No appointments scheduled yet. Select a facility above to schedule your visit!
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 6: Notifications -->
+            <div class="tab-panel" id="tab-panel-notifications">
+                <div class="custom-card">
+                    <h2 class="card-title-lg">Notifications</h2>
+                    <p class="card-subtitle-sm">Stay updated with matches and requests near you.</p>
+
+                    {% if notifications %}
+                        {% for notif in notifications %}
+                        <div class="notification-item {% if notif.is_emergency %}emergency-request-alert{% endif %}">
+                            <div class="notification-icon-box {{ notif.class }}">
+                                <i class="bi {{ notif.icon }}"></i>
+                            </div>
+                            <div class="notification-details">
+                                <h6 {% if notif.is_emergency %}class="text-danger fw-bold"{% endif %}>{{ notif.title }}</h6>
+                                <p>{{ notif.message }}</p>
+                                <small>{{ notif.time }}</small>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="empty-state">
+                            <i class="bi bi-bell-slash"></i>
+                            <h6>No New Notifications</h6>
+                            <p>You're all caught up!</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- TAB 7: Profile -->
+            <div class="tab-panel" id="tab-panel-profile">
+                <div class="custom-card">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div>
+                            <h2 class="card-title-lg mb-0">Profile Details</h2>
+                            <p class="card-subtitle-sm mb-0">Your personal account information.</p>
+                        </div>
+                        <button class="btn-view-requests border-0" data-bs-toggle="modal" data-bs-target="#editProfileModal">
+                            Edit Profile <i class="bi bi-pencil-square ms-1"></i>
+                        </button>
+                    </div>
+
+                    <div class="profile-info-grid">
+                        <div class="profile-info-item">
+                            <small>Full Name</small>
+                            <p>{{ profile.name|default:request.user.username }}</p>
+                        </div>
+
+                        <div class="profile-info-item">
+                            <small>Username</small>
+                            <p>{{ request.user.username }}</p>
+                        </div>
+
+                        <div class="profile-info-item">
+                            <small>Email Address</small>
+                            <p>{{ request.user.email|default:'-' }}</p>
+                        </div>
+
+                        <div class="profile-info-item">
+                            <small>Phone Number</small>
+                            <p>{{ user_table.phone|default:'-' }}</p>
+                        </div>
+
+                        <div class="profile-info-item">
+                            <small>Blood Group</small>
+                            <p>{{ profile.blood_group|default:'-' }}</p>
+                        </div>
+
+                        <div class="profile-info-item">
+                            <small>Role</small>
+                            <p style="text-transform: capitalize;">{{ role }}</p>
+                        </div>
+
+                        {% if donor_profile %}
+                        <div class="profile-info-item">
+                            <small>Last Donation Date</small>
+                            <p>{{ donor_profile.last_donation_date|default:'--/--/----' }}</p>
+                        </div>
+                        {% endif %}
+
+                        <div class="profile-info-item" style="grid-column: span 2;">
+                            <small>Residential Address</small>
+                            <p>{{ profile.address|default:'-' }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+<!-- Edit Profile Modal -->
+<div class="modal fade" id="editProfileModal" tabindex="-1" aria-labelledby="editProfileModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: var(--border-radius-lg); border: none; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
+            <div class="modal-header border-bottom-0 pb-0" style="padding: 2.25rem 2rem 1rem 2rem;">
+                <h5 class="modal-title fw-bold" id="editProfileModalLabel" style="font-size: 1.45rem; color: var(--text-dark);">Edit Profile</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form action="{% url 'edit_profile' %}" method="POST">
+                {% csrf_token %}
+                <div class="modal-body" style="padding: 1rem 2rem 2rem 2rem;">
+                    <div class="mb-3">
+                        <label for="edit_full_name" class="form-label small fw-semibold text-muted">Full Name</label>
+                        <input type="text" class="form-control" id="edit_full_name" name="full_name" value="{{ profile.name|default:request.user.username }}" required style="border-radius: var(--border-radius-md); padding: 0.6rem 1rem; border: 1px solid #eef0f3; font-family: 'Outfit', sans-serif;">
+                    </div>
+                    <div class="mb-3">
+                        <label for="edit_email" class="form-label small fw-semibold text-muted">Email Address</label>
+                        <input type="email" class="form-control" id="edit_email" name="email" value="{{ request.user.email }}" required style="border-radius: var(--border-radius-md); padding: 0.6rem 1rem; border: 1px solid #eef0f3; font-family: 'Outfit', sans-serif;">
+                    </div>
+                    <div class="mb-3">
+                        <label for="edit_phone" class="form-label small fw-semibold text-muted">Phone Number</label>
+                        <input type="text" class="form-control" id="edit_phone" name="phone" value="{{ user_table.phone|default:'' }}" required style="border-radius: var(--border-radius-md); padding: 0.6rem 1rem; border: 1px solid #eef0f3; font-family: 'Outfit', sans-serif;">
+                    </div>
+                    <div class="mb-3">
+                        <label for="edit_blood_group" class="form-label small fw-semibold text-muted">Blood Group</label>
+                        <select class="form-select" id="edit_blood_group" name="blood_group" required style="border-radius: var(--border-radius-md); padding: 0.6rem 1rem; border: 1px solid #eef0f3; font-family: 'Outfit', sans-serif;">
+                            <option value="A+" {% if profile.blood_group == "A+" %}selected{% endif %}>A+</option>
+                            <option value="A-" {% if profile.blood_group == "A-" %}selected{% endif %}>A-</option>
+                            <option value="B+" {% if profile.blood_group == "B+" %}selected{% endif %}>B+</option>
+                            <option value="B-" {% if profile.blood_group == "B-" %}selected{% endif %}>B-</option>
+                            <option value="AB+" {% if profile.blood_group == "AB+" %}selected{% endif %}>AB+</option>
+                            <option value="AB-" {% if profile.blood_group == "AB-" %}selected{% endif %}>AB-</option>
+                            <option value="O+" {% if profile.blood_group == "O+" %}selected{% endif %}>O+</option>
+                            <option value="O-" {% if profile.blood_group == "O-" %}selected{% endif %}>O-</option>
+                        </select>
+                    </div>
+                    {% if donor_profile %}
+                    <div class="mb-3">
+                        <label for="edit_last_donation" class="form-label small fw-semibold text-muted d-flex align-items-center justify-content-between">
+                            <span>Last Donation Date</span>
+                            {% if donations %}
+                                <span class="badge bg-secondary-subtle text-secondary border px-2 py-1" style="font-size: 0.72rem; font-weight: 500; border-radius: 6px;">
+                                    <i class="bi bi-lock-fill me-1"></i>System Recorded
+                                </span>
+                            {% endif %}
+                        </label>
+                        {% if donations %}
+                            <input type="date" class="form-control" id="edit_last_donation" name="last_donation" value="{% if donor_profile.last_donation_date %}{{ donor_profile.last_donation_date|date:'Y-m-d' }}{% endif %}" readonly tabindex="-1" style="border-radius: var(--border-radius-md); padding: 0.6rem 1rem; border: 1px solid #e2e8f0; font-family: 'Outfit', sans-serif; background-color: #f8fafc; cursor: not-allowed; pointer-events: none; color: #64748b;">
+                            <div class="form-text text-muted small mt-1" style="font-size: 0.75rem;">
+                                <i class="bi bi-info-circle-fill text-primary me-1"></i>Last donation date is automatically recorded from completed donations in this application and cannot be edited.
+                            </div>
+                        {% else %}
+                            <input type="date" class="form-control" id="edit_last_donation" name="last_donation" value="{% if donor_profile.last_donation_date %}{{ donor_profile.last_donation_date|date:'Y-m-d' }}{% endif %}" style="border-radius: var(--border-radius-md); padding: 0.6rem 1rem; border: 1px solid #eef0f3; font-family: 'Outfit', sans-serif;">
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                    <div class="mb-3">
+                        <label for="edit_address" class="form-label small fw-semibold text-muted">Residential Address</label>
+                        <textarea class="form-control" id="edit_address" name="address" rows="3" required style="border-radius: var(--border-radius-md); padding: 0.6rem 1rem; border: 1px solid #eef0f3; font-family: 'Outfit', sans-serif;">{{ profile.address|default:'' }}</textarea>
+                    </div>
+                </div>
+                <div class="modal-footer border-top-0 pt-0" style="padding: 0 2rem 2rem 2rem; gap: 0.5rem;">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal" style="border-radius: var(--border-radius-md); padding: 0.65rem 1.5rem; font-weight: 600;">Cancel</button>
+                    <button type="submit" class="btn-view-requests border-0" style="border-radius: var(--border-radius-md); padding: 0.65rem 1.5rem;">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Create Blood Request Modal -->
+<div class="modal fade" id="createBloodRequestModal" tabindex="-1" aria-labelledby="createBloodRequestModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content" style="border-radius: var(--border-radius-lg); border: none; box-shadow: 0 15px 45px rgba(0,0,0,0.12);">
+            <div class="modal-header border-bottom-0 pb-0" style="padding: 2rem 2.25rem 1rem 2.25rem; background: linear-gradient(135deg, #fff5f5 0%, #ffffff 100%);">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="bg-danger text-white rounded-circle d-flex align-items-center justify-content-center shadow-sm" style="width: 44px; height: 44px; font-size: 1.3rem; background-color: var(--primary-red) !important;">
+                        <i class="bi bi-droplet-fill"></i>
+                    </div>
+                    <div>
+                        <h5 class="modal-title fw-bold" id="createBloodRequestModalLabel" style="font-size: 1.35rem; color: var(--text-dark); margin: 0;">Raise Blood Request</h5>
+                        <p class="text-muted small mb-0">Connect directly with verified hospitals and eligible donors</p>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form action="{% url 'patient_blood_request' %}" method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="modal-body" style="padding: 1.5rem 2.25rem 2rem 2.25rem;">
+                    
+                    <div class="row g-3">
+                        <!-- Patient Name -->
+                        <div class="col-md-7">
+                            <label for="req_patient_name" class="form-label small fw-semibold text-muted text-uppercase" style="letter-spacing: 0.04em;">Patient Name <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0"><i class="bi bi-person text-danger"></i></span>
+                                <input type="text" class="form-control border-start-0 ps-0" id="req_patient_name" name="patient_name" value="{% if profile.name %}{{ profile.name }}{% elif user_table.name %}{{ user_table.name }}{% else %}{{ request.user.username }}{% endif %}" required style="font-family: 'Outfit', sans-serif;">
+                            </div>
+                        </div>
+
+                        <!-- Age -->
+                        <div class="col-md-5">
+                            <label for="req_age" class="form-label small fw-semibold text-muted text-uppercase" style="letter-spacing: 0.04em;">Age (Years) <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0"><i class="bi bi-calendar text-danger"></i></span>
+                                <input type="number" class="form-control border-start-0 ps-0" id="req_age" name="age" value="{{ patient_age|default:'25' }}" min="1" max="150" required style="font-family: 'Outfit', sans-serif;">
+                            </div>
+                        </div>
+
+                        <!-- Blood Group -->
+                        <div class="col-md-6">
+                            <label for="req_blood_group" class="form-label small fw-semibold text-muted text-uppercase" style="letter-spacing: 0.04em;">Blood Group <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0"><i class="bi bi-droplet-half text-danger"></i></span>
+                                <select class="form-select border-start-0 ps-0" id="req_blood_group" name="blood_group" required style="font-family: 'Outfit', sans-serif;">
+                                    <option value="">Select Blood Group</option>
+                                    <option value="A+" {% if profile.blood_group == "A+" %}selected{% endif %}>A+</option>
+                                    <option value="A-" {% if profile.blood_group == "A-" %}selected{% endif %}>A-</option>
+                                    <option value="B+" {% if profile.blood_group == "B+" %}selected{% endif %}>B+</option>
+                                    <option value="B-" {% if profile.blood_group == "B-" %}selected{% endif %}>B-</option>
+                                    <option value="AB+" {% if profile.blood_group == "AB+" %}selected{% endif %}>AB+</option>
+                                    <option value="AB-" {% if profile.blood_group == "AB-" %}selected{% endif %}>AB-</option>
+                                    <option value="O+" {% if profile.blood_group == "O+" %}selected{% endif %}>O+</option>
+                                    <option value="O-" {% if profile.blood_group == "O-" %}selected{% endif %}>O-</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Units Required -->
+                        <div class="col-md-6">
+                            <label for="req_units_required" class="form-label small fw-semibold text-muted text-uppercase" style="letter-spacing: 0.04em;">Units Required <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0"><i class="bi bi-calculator text-danger"></i></span>
+                                <select class="form-select border-start-0 ps-0" id="req_units_required" name="units_required" required style="font-family: 'Outfit', sans-serif;">
+                                    <option value="1 Unit">1 Unit</option>
+                                    <option value="2 Units" selected>2 Units</option>
+                                    <option value="3 Units">3 Units</option>
+                                    <option value="4 Units">4 Units</option>
+                                    <option value="5 Units">5 Units</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Hospital -->
+                        <div class="col-md-12">
+                            <label for="req_hospital" class="form-label small fw-semibold text-muted text-uppercase" style="letter-spacing: 0.04em;">Select Hospital <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0"><i class="bi bi-hospital text-danger"></i></span>
+                                <select class="form-select border-start-0 ps-0" id="req_hospital" name="hospital" required style="font-family: 'Outfit', sans-serif;">
+                                    <option value="">Select Medical Facility</option>
+                                    {% for hospital in hospitals %}
+                                        <option value="{{ hospital.id }}">{{ hospital.hospital_name }} ({{ hospital.address }})</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Location -->
+                        <div class="col-md-6">
+                            <label for="req_location" class="form-label small fw-semibold text-muted text-uppercase" style="letter-spacing: 0.04em;">Location / City <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0"><i class="bi bi-geo-alt text-danger"></i></span>
+                                <input type="text" class="form-control border-start-0 ps-0" id="req_location" name="location" value="{{ profile.address|default:'Kozhikode' }}" placeholder="e.g. City, District" required style="font-family: 'Outfit', sans-serif;">
+                            </div>
+                        </div>
+
+                        <!-- Required By Date -->
+                        <div class="col-md-6">
+                            <label for="req_required_date" class="form-label small fw-semibold text-muted text-uppercase" style="letter-spacing: 0.04em;">Required By Date <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0"><i class="bi bi-calendar-event text-danger"></i></span>
+                                <input type="date" class="form-control border-start-0 ps-0" id="req_required_date" name="required_date" required style="font-family: 'Outfit', sans-serif;">
+                            </div>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="col-md-12">
+                            <label for="req_description" class="form-label small fw-semibold text-muted text-uppercase" style="letter-spacing: 0.04em;">Reason / Clinical Details <span class="text-danger">*</span></label>
+                            <textarea class="form-control" id="req_description" name="description" rows="3" placeholder="Briefly describe the urgency or reason (e.g., Scheduled Surgery, Emergency Trauma, Anemia treatment)..." required style="border-radius: var(--border-radius-md); border: 1px solid #dee2e6; font-family: 'Outfit', sans-serif;"></textarea>
+                        </div>
+
+                        <!-- Optional Document -->
+                        <div class="col-md-12">
+                            <label for="req_document" class="form-label small fw-semibold text-muted text-uppercase" style="letter-spacing: 0.04em;">Hospital Slip / Prescription (Optional)</label>
+                            <input type="file" class="form-control" id="req_document" name="document" accept=".jpg,.jpeg,.png,.pdf" style="border-radius: var(--border-radius-md); font-family: 'Outfit', sans-serif;">
+                            <small class="text-muted">Accepted formats: JPG, PNG, PDF (Max 5MB)</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-top-0 pt-0" style="padding: 0 2.25rem 2rem 2.25rem; gap: 0.75rem;">
+                    <button type="button" class="btn btn-light px-4 py-2 fw-semibold" data-bs-dismiss="modal" style="border-radius: var(--border-radius-md);">Cancel</button>
+                    <button type="submit" class="btn btn-danger px-4 py-2 fw-bold d-flex align-items-center gap-2 shadow-sm" style="border-radius: var(--border-radius-md); background-color: var(--primary-red); border-color: var(--primary-red);">
+                        <i class="bi bi-send-fill"></i> Submit Blood Request
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Blood Request Confirmation Modal -->
+<div class="modal fade" id="deleteRequestModal" tabindex="-1" aria-labelledby="deleteRequestModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: var(--border-radius-lg); border: none; box-shadow: 0 15px 45px rgba(0,0,0,0.15);">
+            <div class="modal-header border-bottom-0 pb-0 pt-4 px-4">
+                <div class="d-flex align-items-center gap-2 text-danger">
+                    <i class="bi bi-exclamation-triangle-fill fs-4"></i>
+                    <h5 class="modal-title fw-bold" id="deleteRequestModalLabel">Cancel & Delete Request</h5>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form action="{% url 'delete_blood_request' %}" method="POST" id="deleteBloodRequestForm">
+                {% csrf_token %}
+                <input type="hidden" name="request_id" id="modal_delete_request_id" value="">
+                <div class="modal-body px-4 py-3">
+                    <p class="text-secondary mb-3">Are you sure you want to cancel and delete this blood request before it is verified by the medical facility?</p>
+                    <div class="bg-light p-3 rounded-3 border mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span class="text-muted small">Request ID:</span>
+                            <strong class="text-dark small" id="modal_delete_req_badge">-</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-1">
+                            <span class="text-muted small">Blood Group:</span>
+                            <strong class="text-danger small" id="modal_delete_bg">-</strong>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span class="text-muted small">Medical Facility:</span>
+                            <strong class="text-dark small" id="modal_delete_hospital">-</strong>
+                        </div>
+                    </div>
+                    <div class="alert alert-danger py-2 px-3 small mb-0 d-flex align-items-center gap-2">
+                        <i class="bi bi-shield-x"></i>
+                        <span>This request will be permanently removed from the hospital's queue.</span>
+                    </div>
+                </div>
+                <div class="modal-footer border-top-0 pt-0 px-4 pb-4">
+                    <button type="button" class="btn btn-light px-3 py-2 fw-semibold" data-bs-dismiss="modal" style="border-radius: var(--border-radius-md);">Keep Request</button>
+                    <button type="submit" class="btn btn-danger px-4 py-2 fw-bold d-flex align-items-center gap-2 shadow-sm" style="border-radius: var(--border-radius-md); background-color: var(--primary-red); border-color: var(--primary-red);">
+                        <i class="bi bi-trash3-fill"></i> Yes, Delete Request
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Alert Box Modal for Appointment Request Confirmation -->
+<div class="modal fade" id="appointmentAlertModal" tabindex="-1" aria-labelledby="appointmentAlertModalLabel" aria-hidden="true" data-bs-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 440px;">
+        <div class="modal-content text-center p-4" style="border-radius: 20px; border: none; box-shadow: 0 20px 45px rgba(0,0,0,0.18);">
+            <div class="modal-body p-2">
+                <div class="mb-3 d-inline-flex align-items-center justify-content-center" style="width: 72px; height: 72px; border-radius: 50%; background: #fee2e2; color: #b91c1c; font-size: 2.2rem;">
+                    <i class="bi bi-bell-fill"></i>
+                </div>
+                <h4 class="fw-bold text-dark mb-2" id="appointmentAlertModalLabel">Appointment Requested!</h4>
+                <div class="alert alert-warning border-0 py-2.5 px-3 mb-3 fw-semibold text-dark small" style="background-color: #fef3c7; border-radius: 12px; font-size: 0.95rem;">
+                    <i class="bi bi-info-circle-fill text-warning me-1.5"></i>
+                    <span>you will notified after the blood bank confirms this.</span>
+                </div>
+                <p class="text-muted small mb-4">
+                    Your request has been delivered to the selected blood bank facility. Please watch your dashboard for confirmation updates.
+                </p>
+                <button type="button" class="btn btn-danger w-100 py-2.5 fw-bold" data-bs-dismiss="modal" id="btnDismissAppointmentAlert" style="background-color: #b91c1c; border: none; border-radius: 50px;">
+                    OK, Understood
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+        </div>
+    </main>
+</div>
+
+<!-- Bootstrap Bundle JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Custom JS for Navigation and Interactions -->
+<script>
+    // Variables to track currently selected request in My Requests
+    let currentSelectedReqId = '{{ my_requests.0.id|default:"" }}';
+    let currentSelectedReqBadge = 'REQ-10{{ my_requests.0.id|default:"" }}';
+    let currentSelectedBg = '{{ my_requests.0.blood_group|default:"" }}';
+    let currentSelectedHospital = '{{ my_requests.0.HOSPITAL.hospital_name|default:""|escapejs }}';
+    let currentSelectedStatus = '{{ my_requests.0.request_status|default:"" }}';
+
+    // Handles Tab Switching
+    function switchTab(tabId) {
+        sessionStorage.setItem('patient_active_tab', tabId);
+        // Hide all panels
+        const panels = document.querySelectorAll('.tab-panel');
+        panels.forEach(panel => panel.classList.remove('active'));
+
+        // Deactivate all menu links
+        const links = document.querySelectorAll('.menu-link');
+        links.forEach(link => link.classList.remove('active'));
+
+        // Show target panel and link
+        const targetPanel = document.getElementById('tab-panel-' + tabId);
+        const targetLink = document.getElementById('tab-btn-' + tabId);
+
+        if (targetPanel) targetPanel.classList.add('active');
+        if (targetLink) targetLink.classList.add('active');
+
+        // Apply active filter feed when opening requests tab
+        if (tabId === 'verified') {
+            const activeFilterBtn = document.querySelector('#tab-panel-verified .filter-btn.active') || document.querySelector('#tab-panel-verified .filter-btn.filter-all');
+            const activeType = activeFilterBtn ? (activeFilterBtn.classList.contains('filter-emergency') ? 'emergency' : (activeFilterBtn.classList.contains('filter-verified') ? 'verified' : (activeFilterBtn.classList.contains('filter-normal') ? 'normal' : 'all'))) : 'all';
+            filterFeed(activeType, activeFilterBtn);
+        }
+
+        // Remove number of messages in the notification bar after viewing notifications or appointments
+        if (tabId === 'notifications' || tabId === 'appointments') {
+            clearNotificationBadges();
+        }
+    }
+
+    function clearNotificationBadges() {
+        document.querySelectorAll('.notif-badge, #topbar-notif-badge, #sidebar-notif-badge, #tab-btn-appointments .badge, .appt-badge').forEach(badge => {
+            badge.style.display = 'none';
+        });
+        const totalNotifs = parseInt('{{ notifications|length|default:0 }}', 10);
+        sessionStorage.setItem('patient_notifications_viewed_count', totalNotifs);
+        sessionStorage.setItem('patient_appointments_viewed', 'true');
+    }
+
+    // Handles toggle checkbox state for accept button
+    function toggleAcceptButton() {
+        const checkbox = document.getElementById('confirmAvailability');
+        const button = document.getElementById('btnAcceptRequest');
+        if (checkbox && button) {
+            button.disabled = !checkbox.checked;
+        }
+    }
+
+    // Handles selecting a request from the feed in Verified Requests tab
+    // Handles selecting a request from the feed in Verified Requests tab
+    function selectRequest(id, bloodGroup, units, hospital, location, date, patientName, age, desc, emergency, type, requiredDate, cardElement) {
+        // Handle backward compatibility if cardElement is passed as 12th argument
+        if (typeof requiredDate === 'object' && requiredDate !== null && requiredDate.nodeType) {
+            cardElement = requiredDate;
+            requiredDate = 'Immediate';
+        }
+
+        // Toggle active select card UI
+        const selectCards = document.querySelectorAll('.request-select-card');
+        selectCards.forEach(card => card.classList.remove('active'));
+        if (cardElement) {
+            cardElement.classList.add('active');
+        } else if (id) {
+            const matchingCard = document.querySelector(`.request-select-card[onclick*="'${id}'"]`);
+            if (matchingCard) {
+                matchingCard.style.setProperty('display', 'block', 'important');
+                matchingCard.classList.add('active');
+            }
+        }
+
+        // Make sure details grid is shown and plane surface is hidden
+        const detailsGrid = document.getElementById('details-content-grid');
+        const planeSurface = document.getElementById('details-plane-surface');
+        if (detailsGrid) detailsGrid.style.display = 'grid';
+        if (planeSurface) planeSurface.style.display = 'none';
+
+        // Populate detail panels
+        if (document.getElementById('det-blood-group')) document.getElementById('det-blood-group').innerText = bloodGroup;
+        if (document.getElementById('det-units')) document.getElementById('det-units').innerText = units;
+        if (document.getElementById('det-hospital')) document.getElementById('det-hospital').innerText = hospital;
+        if (document.getElementById('det-location')) document.getElementById('det-location').innerText = location;
+        if (document.getElementById('det-date')) document.getElementById('det-date').innerText = date;
+        if (document.getElementById('det-required-date')) document.getElementById('det-required-date').innerText = requiredDate || 'Immediate';
+
+        // Update dynamic type badge
+        const badge = document.getElementById('det-type-badge') || document.getElementById('det-emergency-badge');
+        if (badge) {
+            badge.style.display = 'inline-flex';
+            if (type === 'emergency') {
+                badge.className = 'badge-emergency';
+                badge.innerHTML = '<i class="bi bi-exclamation-triangle-fill me-1"></i> EMERGENCY';
+            } else if (type === 'verified') {
+                badge.className = 'badge-verified';
+                badge.innerHTML = '<i class="bi bi-shield-check me-1"></i> HOSPITAL VERIFIED';
+            } else {
+                badge.className = 'badge-normal';
+                badge.innerHTML = '<i class="bi bi-clock-history me-1"></i> NORMAL REQUEST';
+            }
+        }
+
+        // Set hidden input value for accepting request
+        const hiddenInput = document.getElementById('accept_request_id');
+        if (hiddenInput) {
+            hiddenInput.value = id;
+        }
+
+        // Reset check status
+        const checkbox = document.getElementById('confirmAvailability');
+        if (checkbox) {
+            checkbox.checked = false;
+            toggleAcceptButton();
+        }
+    }
+
+    // Handles filtering requests feed by type (all, normal, verified, emergency)
+    function filterFeed(type, btn) {
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        filterBtns.forEach(b => {
+            b.classList.remove('active');
+        });
+        
+        if (btn) {
+            btn.classList.add('active');
+        }
+
+        const cards = document.querySelectorAll('.request-select-card');
+        let firstVisible = null;
+
+        cards.forEach(card => {
+            const cardType = card.getAttribute('data-type');
+            if (type === 'all' || cardType === type) {
+                card.style.setProperty('display', 'block', 'important');
+                if (!firstVisible) {
+                    firstVisible = card;
+                }
+            } else {
+                card.style.setProperty('display', 'none', 'important');
+                card.classList.remove('active');
+            }
+        });
+
+        const detailsGrid = document.getElementById('details-content-grid');
+        const planeSurface = document.getElementById('details-plane-surface');
+
+        if (firstVisible) {
+            if (detailsGrid) detailsGrid.style.display = 'grid';
+            if (planeSurface) planeSurface.style.display = 'none';
+            firstVisible.click();
+        } else {
+            // When no request matches: show clean plane surface
+            if (detailsGrid) detailsGrid.style.display = 'none';
+            if (planeSurface) planeSurface.style.display = 'block';
+        }
+    }
+
+    // Handles selecting a request from the user's My Requests list
+    function selectMyRequest(id, reqBadge, bloodGroup, units, hospital, location, date, patientName, age, reqDate, desc, status, verifiedAt, docUrl, acceptedCount, isCreator, cardElement) {
+        if (typeof isCreator === 'object' && cardElement === undefined) {
+            cardElement = isCreator;
+            isCreator = false;
+        }
+        currentSelectedReqId = id;
+        currentSelectedReqBadge = reqBadge;
+        currentSelectedBg = bloodGroup;
+        currentSelectedHospital = hospital;
+        currentSelectedStatus = status;
+
+        // Toggle active styling
+        const cards = document.querySelectorAll('.my-request-card');
+        cards.forEach(c => c.classList.remove('active'));
+        if (cardElement) cardElement.classList.add('active');
+
+        // Populate header
+        const idBadge = document.getElementById('myreq-det-id-badge');
+        if (idBadge) idBadge.innerText = 'Active Request ID: ' + reqBadge;
+
+        const title = document.getElementById('myreq-det-patient-title');
+        if (title) title.innerHTML = `${patientName || 'Patient'} · <span id="myreq-det-bg-text" class="text-danger">${bloodGroup}</span>`;
+
+        // Update status badge
+        const statusBadge = document.getElementById('myreq-det-status-badge');
+        if (statusBadge) {
+            if (status === 'PENDING') {
+                statusBadge.innerHTML = '<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle fw-semibold">Pending Verification</span>';
+            } else if (status === 'APPROVED') {
+                statusBadge.innerHTML = '<span class="badge bg-success-subtle text-success border border-success-subtle fw-semibold">Verified & Active</span>';
+            } else if (status === 'COMPLETED') {
+                statusBadge.innerHTML = '<span class="badge bg-success-subtle text-success border border-success-subtle fw-semibold"><i class="bi bi-check-circle-fill me-1"></i> Fulfilled</span>';
+            } else if (status === 'REJECTED') {
+                statusBadge.innerHTML = '<span class="badge bg-danger-subtle text-danger border border-danger-subtle fw-semibold">Rejected</span>';
+            } else {
+                statusBadge.innerHTML = `<span class="badge bg-secondary-subtle text-secondary border fw-semibold">${status}</span>`;
+            }
+        }
+
+        // Delete button & alert banner visibility (ONLY if PENDING and user is creator)
+        const deleteBtn = document.getElementById('myreq-det-delete-btn');
+        const pendingAlert = document.getElementById('myreq-pending-alert');
+        if (status === 'PENDING' && isCreator) {
+            if (deleteBtn) deleteBtn.style.setProperty('display', 'inline-flex', 'important');
+            if (pendingAlert) pendingAlert.style.setProperty('display', 'flex', 'important');
+        } else {
+            if (deleteBtn) deleteBtn.style.setProperty('display', 'none', 'important');
+            if (pendingAlert) pendingAlert.style.setProperty('display', 'none', 'important');
+        }
+
+
+        // Detail specs
+        if (document.getElementById('myreq-det-hospital')) document.getElementById('myreq-det-hospital').innerText = hospital;
+        if (document.getElementById('myreq-det-location')) document.getElementById('myreq-det-location').innerText = location;
+        if (document.getElementById('myreq-det-units')) document.getElementById('myreq-det-units').innerText = units;
+        if (document.getElementById('myreq-det-age')) document.getElementById('myreq-det-age').innerText = (age ? age + ' yrs' : 'N/A');
+        if (document.getElementById('myreq-det-reqdate')) document.getElementById('myreq-det-reqdate').innerText = reqDate || 'Immediate';
+        if (document.getElementById('myreq-det-desc')) document.getElementById('myreq-det-desc').innerText = desc || 'N/A';
+
+        // Document link
+        const docContainer = document.getElementById('myreq-det-doc-container');
+        const docLink = document.getElementById('myreq-det-doc-link');
+        if (docUrl && docUrl.trim() !== '') {
+            if (docContainer) docContainer.style.display = 'block';
+            if (docLink) docLink.href = docUrl;
+        } else {
+            if (docContainer) docContainer.style.display = 'none';
+        }
+
+        // Update Timeline Steps
+        // Step 1: Request Submitted
+        const date1 = document.getElementById('timeline-date-1');
+        if (date1) date1.innerText = date;
+
+        const st = (status || '').toString().trim().toUpperCase();
+        const isVerifiedAndBroadcast = (st === 'APPROVED' || st === 'COMPLETED' || st === 'ACTIVE' || st === 'PUBLISHED' || st === 'DISPATCHED');
+
+        // Step 2: Hospital Verification
+        const badge2 = document.getElementById('timeline-badge-2');
+        const content2 = document.getElementById('timeline-content-2');
+        if (badge2 && content2) {
+            if (isVerifiedAndBroadcast) {
+                badge2.className = 'timeline-badge completed';
+                badge2.innerHTML = '<i class="bi bi-check-lg"></i>';
+                content2.innerHTML = `<p class="mb-0">Medical facility confirmed and verified patient requirements.</p><small class="mt-1 d-inline-block text-success fw-semibold">HOSPITAL VERIFIED ${verifiedAt ? '(' + verifiedAt + ')' : ''}</small>`;
+            } else if (st === 'PENDING') {
+                badge2.className = 'timeline-badge in-progress';
+                badge2.innerHTML = '<i class="bi bi-dot" style="font-size: 1.5rem; line-height: 0;"></i>';
+                content2.innerHTML = '<p class="mb-0">Medical facility is verifying patient requirements. (Can be deleted prior to verification).</p><small class="mt-1 d-inline-block text-warning fw-semibold">IN PROGRESS</small>';
+            } else if (st === 'REJECTED') {
+                badge2.className = 'timeline-badge bg-danger text-white';
+                badge2.innerHTML = '<i class="bi bi-x-lg"></i>';
+                content2.innerHTML = '<p class="mb-0">Request has been rejected by the medical facility.</p><small class="mt-1 d-inline-block text-danger fw-semibold">REJECTED</small>';
+            } else {
+                badge2.className = 'timeline-badge pending';
+                badge2.innerHTML = '<i class="bi bi-circle"></i>';
+                content2.innerHTML = '<p class="text-muted mb-0">Waiting for medical facility verification.</p>';
+            }
+        }
+
+        // Step 3: Broadcasted to Donors
+        const badge3 = document.getElementById('timeline-badge-3');
+        const content3 = document.getElementById('timeline-content-3');
+        if (badge3 && content3) {
+            if (isVerifiedAndBroadcast) {
+                badge3.className = 'timeline-badge completed';
+                badge3.innerHTML = '<i class="bi bi-check-lg"></i>';
+                content3.innerHTML = '<p class="mb-0">Alerts sent to matching eligible donors within proximity.</p><small class="mt-1 d-inline-block text-success fw-semibold">BROADCASTED TO DONORS</small>';
+            } else {
+                badge3.className = 'timeline-badge pending';
+                badge3.innerHTML = '<i class="bi bi-circle"></i>';
+                content3.innerHTML = '<p class="text-muted mb-0">Will be broadcasted once hospital completes verification.</p>';
+            }
+        }
+
+        // Step 4: Donor Acceptance
+        const badge4 = document.getElementById('timeline-badge-4');
+        const donorsContainer = document.getElementById('myreq-donors-container');
+        const storedDonors = document.getElementById('myreq-donors-store-' + id);
+        if (donorsContainer && storedDonors) {
+            donorsContainer.innerHTML = storedDonors.innerHTML;
+        }
+        if (badge4) {
+            const hasCards = (donorsContainer && donorsContainer.querySelectorAll('.timeline-donor-card').length > 0);
+            if (acceptedCount > 0 || hasCards || st === 'DISPATCHED' || st === 'COMPLETED') {
+                badge4.className = 'timeline-badge completed';
+                badge4.innerHTML = '<i class="bi bi-check-lg"></i>';
+            } else if (isVerifiedAndBroadcast) {
+                badge4.className = 'timeline-badge in-progress';
+                badge4.innerHTML = '<i class="bi bi-dot" style="font-size: 1.5rem; line-height: 0;"></i>';
+            } else {
+                badge4.className = 'timeline-badge pending';
+                badge4.innerHTML = '<i class="bi bi-circle"></i>';
+            }
+        }
+
+        // Step 5: Donation Completed
+        const badge5 = document.getElementById('timeline-badge-5');
+        const content5 = document.getElementById('timeline-content-5');
+        if (badge5 && content5) {
+            if (status === 'COMPLETED') {
+                badge5.className = 'timeline-badge completed';
+                badge5.innerHTML = '<i class="bi bi-check-lg"></i>';
+                content5.innerHTML = '<p class="mb-0">Medical facility confirmed transfusion fulfillment.</p><small class="mt-1 d-inline-block text-success fw-semibold">FULFILLED</small>';
+            } else {
+                badge5.className = 'timeline-badge pending';
+                badge5.innerHTML = '<i class="bi bi-circle"></i>';
+                content5.innerHTML = '<p class="text-muted mb-0">Waiting for hospital completion confirmation & transfusion recording.</p>';
+            }
+        }
+    }
+
+    // Filter User's My Requests list (filter removed)
+    function filterMyRequests(filterType, btn) {}
+
+
+
+    // Open Delete Confirmation Modal
+    function openDeleteModal(id, reqBadge, bloodGroup, hospital) {
+        document.getElementById('modal_delete_request_id').value = id;
+        document.getElementById('modal_delete_req_badge').innerText = '#' + reqBadge;
+        document.getElementById('modal_delete_bg').innerText = bloodGroup;
+        document.getElementById('modal_delete_hospital').innerText = hospital;
+        
+        const modalEl = document.getElementById('deleteRequestModal');
+        if (modalEl) {
+            const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+            modal.show();
+        }
+    }
+
+    function openDeleteModalFromDetail() {
+        if (currentSelectedReqId && currentSelectedStatus === 'PENDING') {
+            openDeleteModal(currentSelectedReqId, currentSelectedReqBadge, currentSelectedBg, currentSelectedHospital);
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const today = new Date();
+        const yyyy = today.getFullYear();
+        const mm = String(today.getMonth() + 1).padStart(2, '0');
+        const dd = String(today.getDate()).padStart(2, '0');
+        const formattedToday = `${yyyy}-${mm}-${dd}`;
+
+        const editLastDonation = document.getElementById('edit_last_donation');
+        if (editLastDonation) {
+            editLastDonation.max = formattedToday;
+            if (editLastDonation.hasAttribute('readonly')) {
+                editLastDonation.addEventListener('keydown', function(e) { e.preventDefault(); });
+                editLastDonation.addEventListener('click', function(e) { e.preventDefault(); });
+            }
+        }
+
+        const reqRequiredDate = document.getElementById('req_required_date');
+        if (reqRequiredDate) {
+            reqRequiredDate.min = formattedToday;
+            reqRequiredDate.value = formattedToday;
+        }
+
+        // Check if notifications or appointments were already viewed in this session
+        const totalNotifs = parseInt('{{ notifications|length|default:0 }}', 10);
+        const viewedNotifs = parseInt(sessionStorage.getItem('patient_notifications_viewed_count') || '-1', 10);
+        const viewedAppts = sessionStorage.getItem('patient_appointments_viewed');
+        if ((viewedNotifs >= totalNotifs && totalNotifs > 0) || viewedAppts === 'true') {
+            clearNotificationBadges();
+        }
+
+        // Appointment Form Submission & Alert Box Handling
+        const appointmentForm = document.getElementById('appointmentForm');
+        if (appointmentForm) {
+            appointmentForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const form = this;
+                const btn = document.getElementById('btnRequestAppointment');
+                if (!btn || btn.disabled) return;
+                const originalHtml = btn.innerHTML;
+
+                const bloodBankVal = document.getElementById('blood_bank_id').value;
+                const dateVal = document.getElementById('appointment_date').value;
+                const slotVal = document.getElementById('appointment_time_slot').value;
+
+                if (!bloodBankVal || !dateVal || !slotVal) {
+                    alert('Please select a Blood Bank, Preferred Date, and Time Slot.');
+                    return;
+                }
+
+                btn.disabled = true;
+                btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span> Submitting...';
+
+                const formData = new FormData(form);
+
+                fetch('{% url "request_appointment" %}', {
+                    method: 'POST',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: formData
+                })
+                .then(res => res.json())
+                .then(data => {
+                    btn.disabled = false;
+                    btn.innerHTML = originalHtml;
+
+                    if (data.status === 'success') {
+                        // Display the alert box requested by the user
+                        const alertModalEl = document.getElementById('appointmentAlertModal');
+                        if (alertModalEl) {
+                            const modal = bootstrap.Modal.getOrCreateInstance(alertModalEl);
+                            modal.show();
+
+                            // When user dismisses alert, reload to show updated appointment history
+                            alertModalEl.addEventListener('hidden.bs.modal', function () {
+                                window.location.href = "{% url 'patient_home' %}?tab=appointments";
+                            }, { once: true });
+                        } else {
+                            alert("you will notified after the blood bank confirms this.");
+                            window.location.href = "{% url 'patient_home' %}?tab=appointments";
+                        }
+                        form.reset();
+                    } else {
+                        alert(data.message || 'Unable to submit appointment.');
+                    }
+                })
+                .catch(err => {
+                    btn.disabled = false;
+                    btn.innerHTML = originalHtml;
+                    const alertModalEl = document.getElementById('appointmentAlertModal');
+                    if (alertModalEl) {
+                        const modal = bootstrap.Modal.getOrCreateInstance(alertModalEl);
+                        modal.show();
+                        alertModalEl.addEventListener('hidden.bs.modal', function () {
+                            window.location.href = "{% url 'patient_home' %}?tab=appointments";
+                        }, { once: true });
+                    } else {
+                        alert("you will notified after the blood bank confirms this.");
+                        window.location.href = "{% url 'patient_home' %}?tab=appointments";
+                    }
+                });
+            });
+        }
+
+        // Real-time live tracking status poller
+        function pollLiveRequestStatus() {
+            if (!currentSelectedReqId) return;
+            fetch(`/myapp/api/track_request_status/${currentSelectedReqId}/`, {
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            })
+            .then(response => {
+                if (!response.ok) return null;
+                return response.json();
+            })
+            .then(data => {
+                if (!data || data.status !== 'success') return;
+                const st = (data.request_status || '').toString().trim().toUpperCase();
+                const isVerified = data.is_verified || (st === 'APPROVED' || st === 'COMPLETED' || st === 'ACTIVE' || st === 'PUBLISHED' || st === 'DISPATCHED');
+
+                if (isVerified) {
+                    // Update Timeline Step 2: Hospital Verification
+                    const b2 = document.getElementById('timeline-badge-2');
+                    const c2 = document.getElementById('timeline-content-2');
+                    if (b2 && !b2.classList.contains('completed')) {
+                        b2.className = 'timeline-badge completed';
+                        b2.innerHTML = '<i class="bi bi-check-lg"></i>';
+                    }
+                    if (c2) {
+                        c2.innerHTML = `<p class="mb-0">Medical facility confirmed and verified patient requirements.</p><small class="mt-1 d-inline-block text-success fw-semibold">HOSPITAL VERIFIED ${data.verified_at ? '(' + data.verified_at + ')' : ''}</small>`;
+                    }
+
+                    // Update Timeline Step 3: Broadcasted to Donors
+                    const b3 = document.getElementById('timeline-badge-3');
+                    const c3 = document.getElementById('timeline-content-3');
+                    if (b3 && !b3.classList.contains('completed')) {
+                        b3.className = 'timeline-badge completed';
+                        b3.innerHTML = '<i class="bi bi-check-lg"></i>';
+                    }
+                    if (c3) {
+                        c3.innerHTML = `<p class="mb-0">Alerts sent to matching eligible donors within proximity.</p><small class="mt-1 d-inline-block text-success fw-semibold">BROADCASTED TO DONORS</small>`;
+                    }
+
+                    // Update Status Badge in Details Header
+                    const statusBadge = document.getElementById('myreq-det-status-badge');
+                    if (statusBadge) {
+                        if (st === 'COMPLETED') {
+                            statusBadge.innerHTML = '<span class="badge bg-success-subtle text-success border border-success-subtle fw-semibold"><i class="bi bi-check-circle-fill me-1"></i> Fulfilled</span>';
+                        } else {
+                            statusBadge.innerHTML = '<span class="badge bg-success-subtle text-success border border-success-subtle fw-semibold"><i class="bi bi-check-circle-fill me-1"></i> Verified & Active</span>';
+                        }
+                    }
+
+                    // Hide delete button and pending alert since it is verified
+                    const delBtn = document.getElementById('myreq-det-delete-btn');
+                    const pAlert = document.getElementById('myreq-pending-alert');
+                    if (delBtn) delBtn.style.setProperty('display', 'none', 'important');
+                    if (pAlert) pAlert.style.setProperty('display', 'none', 'important');
+
+                    // Update Left card badge
+                    const cardBadge = document.querySelector(`#myreq-card-${data.id} .badge-warning-subtle, #myreq-card-${data.id} .badge[class*="warning"]`);
+                    if (cardBadge) {
+                        cardBadge.className = 'badge bg-success-subtle text-success border border-success-subtle fw-semibold';
+                        cardBadge.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i> Verified & Active';
+                    }
+
+                    // Step 4: Donor Acceptance
+                    const b4 = document.getElementById('timeline-badge-4');
+                    if (b4) {
+                        if (data.accepted_count > 0 || st === 'COMPLETED') {
+                            b4.className = 'timeline-badge completed';
+                            b4.innerHTML = '<i class="bi bi-check-lg"></i>';
+                        } else {
+                            b4.className = 'timeline-badge in-progress';
+                            b4.innerHTML = '<i class="bi bi-dot" style="font-size: 1.5rem; line-height: 0;"></i>';
+                        }
+                    }
+
+                    // Step 5: Completed
+                    const b5 = document.getElementById('timeline-badge-5');
+                    const c5 = document.getElementById('timeline-content-5');
+                    if (st === 'COMPLETED') {
+                        if (b5) {
+                            b5.className = 'timeline-badge completed';
+                            b5.innerHTML = '<i class="bi bi-check-lg"></i>';
+                        }
+                        if (c5) {
+                            c5.innerHTML = '<p class="mb-0">Medical facility confirmed transfusion fulfillment.</p><small class="mt-1 d-inline-block text-success fw-semibold">FULFILLED</small>';
+                        }
+                    }
+                }
+            })
+            .catch(() => {});
+        }
+
+        // Start polling every 4 seconds for live tracking updates
+        setInterval(pollLiveRequestStatus, 4000);
+
+        // Auto-switch tab based on URL query param (e.g. ?tab=myrequests or ?tab=appointments) or saved session tab
+        const urlParams = new URLSearchParams(window.location.search);
+        const tab = urlParams.get('tab') || sessionStorage.getItem('patient_active_tab');
+        if (tab) {
+            switchTab(tab);
+        }
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,343 @@
+{% extends 'admin/admin_base.html' %}
+{% load static %}
+
+{% block title %}LifeDrop | Pending Hospital Registrations{% endblock %}
+
+{% block content %}
+<!-- Section Breadcrumb & Header -->
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+        <div class="admin-breadcrumb-tag">
+            <i class="bi bi-shield-check"></i> ADMINISTRATIVE PORTAL
+        </div>
+        <h1 class="admin-page-title">Pending Hospital Registrations</h1>
+        <p class="admin-page-desc">
+            Review and manage incoming registration requests from medical facilities. Ensure all licensing documentation is verified before approval.
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        <div class="dropdown">
+            <button class="btn-admin-filter dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="bi bi-funnel"></i> Filters
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 p-2" style="border-radius: 10px; min-width: 180px;">
+                <li><h6 class="dropdown-header text-uppercase text-muted" style="font-size: 0.7rem;">Filter by Status</h6></li>
+                <li><a class="dropdown-item rounded py-1.5 {% if current_status == 'all' or not current_status %}active{% endif %}" href="?status=all">All Facilities</a></li>
+                <li><a class="dropdown-item rounded py-1.5 {% if current_status == 'pending' %}active{% endif %}" href="?status=pending">Pending Approval</a></li>
+                <li><a class="dropdown-item rounded py-1.5 {% if current_status == 'active' %}active{% endif %}" href="?status=active">Approved / Active</a></li>
+                <li><a class="dropdown-item rounded py-1.5 {% if current_status == 'disabled' or current_status == 'suspended' %}active{% endif %}" href="?status=disabled">Suspended / Disabled</a></li>
+                <li><a class="dropdown-item rounded py-1.5 {% if current_status == 'rejected' %}active{% endif %}" href="?status=rejected">Rejected</a></li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<!-- 3 Stat Cards -->
+<div class="row g-3 mb-4">
+    <!-- Card 1: Approved -->
+    <div class="col-12 col-md-4">
+        <div class="admin-stat-card">
+            <div class="admin-stat-top">
+                <span class="admin-stat-label">Approved & Active</span>
+                <div class="admin-stat-icon text-success" style="background-color: #ecfdf5;">
+                    <i class="bi bi-hospital"></i>
+                </div>
+            </div>
+            <div class="admin-stat-val text-success" id="statApprovedHospitals">{{ approved_count }}</div>
+            <div>
+                <div class="admin-accent-line accent-green"></div>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mt-2">
+                <span class="admin-stat-sub text-secondary"><i class="bi bi-slash-circle me-1"></i>{{ suspended_count }} Suspended</span>
+                <span class="admin-stat-sub text-success fw-semibold"><i class="bi bi-check-circle-fill me-1"></i>Active</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card 2: Pending Approval -->
+    <div class="col-12 col-md-4">
+        <div class="admin-stat-card">
+            <div class="admin-stat-top">
+                <span class="admin-stat-label">Pending Approval</span>
+                <div class="admin-stat-icon text-info" style="background-color: #eff6ff;">
+                    <i class="bi bi-clock-history"></i>
+                </div>
+            </div>
+            <div class="admin-stat-val text-primary" id="statPendingHospitals">{{ pending_count }}</div>
+            <div>
+                <div class="admin-accent-line accent-blue"></div>
+            </div>
+            <div class="mt-2">
+                <span class="admin-stat-sub text-primary fw-semibold"><i class="bi bi-hourglass-split me-1"></i>Awaiting Verification</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card 3: Rejected -->
+    <div class="col-12 col-md-4">
+        <div class="admin-stat-card">
+            <div class="admin-stat-top">
+                <span class="admin-stat-label">Rejected Facilities</span>
+                <div class="admin-stat-icon text-danger" style="background-color: #fef2f2;">
+                    <i class="bi bi-x-circle"></i>
+                </div>
+            </div>
+            <div class="admin-stat-val text-danger">{{ rejected_count }}</div>
+            <div>
+                <div class="admin-accent-line accent-red"></div>
+            </div>
+            <div class="mt-2">
+                <span class="admin-stat-sub text-danger fw-semibold"><i class="bi bi-ban me-1"></i>Access Denied</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Table Card (Exact columns and styling from Screenshot 3) -->
+<div class="admin-table-card">
+    <div class="admin-table-header">
+        <div class="d-flex align-items-center gap-3">
+            <h5 class="admin-table-title mb-0">Hospital Registration Queue</h5>
+            <span class="admin-table-badge-count">Showing {{ hospitals|length }} entries</span>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table-admin-custom">
+            <thead>
+                <tr>
+                    <th>HOSPITAL NAME</th>
+                    <th>LICENSE NO.</th>
+                    <th>ADDRESS</th>
+                    <th>CONTACT PERSON</th>
+                    <th>STATUS</th>
+                    <th class="text-end">ACTIONS</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for hosp in hospitals %}
+                <tr>
+                    <!-- Hospital Name + Icon (Screenshot 3 style) -->
+                    <td>
+                        <div class="d-flex align-items-center">
+                            <div class="hospital-avatar-box">
+                                <i class="bi bi-hospital"></i>
+                            </div>
+                            <div>
+                                <div class="fw-bold text-dark">{{ hosp.hospital_name }}</div>
+                                <div class="text-muted small">
+                                    {% if 'Multi' in hosp.hospital_name %}Multi-specialty
+                                    {% elif 'General' in hosp.hospital_name %}General Hospital
+                                    {% elif 'Maternity' in hosp.hospital_name %}Maternity Care
+                                    {% elif 'Clinic' in hosp.hospital_name %}Clinic Center
+                                    {% elif 'Emergency' in hosp.hospital_name %}Emergency Care
+                                    {% else %}Medical Healthcare
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- License No -->
+                    <td>
+                        <span class="fw-semibold text-secondary">{{ hosp.license_number }}</span>
+                    </td>
+
+                    <!-- Address -->
+                    <td>
+                        <span class="text-truncate d-inline-block text-muted" style="max-width: 250px;" title="{{ hosp.address }}">{{ hosp.address }}</span>
+                    </td>
+
+                    <!-- Contact Person -->
+                    <td>
+                        <div>
+                            <div class="fw-semibold text-dark">{{ hosp.contact_person }}</div>
+                            <div class="text-muted small"><i class="bi bi-telephone me-1"></i>{{ hosp.phone }}</div>
+                        </div>
+                    </td>
+
+                    <!-- Status Pill -->
+                    <td>
+                        {% if hosp.status == 'pending' %}
+                            <span class="status-pill status-pending">• Pending</span>
+                        {% elif hosp.status == 'active' %}
+                            <span class="status-pill status-active">• Active</span>
+                        {% elif hosp.status == 'rejected' %}
+                            <span class="status-pill status-rejected">• Rejected</span>
+                        {% elif hosp.status == 'suspended' or hosp.status == 'disabled' %}
+                            <span class="status-pill status-suspended">• Suspended</span>
+                        {% else %}
+                            <span class="status-pill status-completed">• {{ hosp.status|capfirst }}</span>
+                        {% endif %}
+                    </td>
+
+                    <!-- Actions (Screenshot 1 / Blood Bank Style: Eye view, Edit pencil, Slash/Ban) -->
+                    <td class="text-end">
+                        <div class="d-inline-flex align-items-center gap-1">
+                            <!-- View Details Modal Trigger -->
+                            <button type="button" 
+                                    class="admin-icon-action" 
+                                    title="View Hospital Details"
+                                    data-bs-toggle="modal" 
+                                    data-bs-target="#viewHospitalModal{{ hosp.id }}">
+                                <i class="bi bi-eye"></i>
+                            </button>
+
+                            <!-- Edit/Status Action Modal Trigger -->
+                            <button type="button" 
+                                    class="admin-icon-action" 
+                                    title="Edit Hospital"
+                                    data-bs-toggle="modal" 
+                                    data-bs-target="#editHospitalModal{{ hosp.id }}">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+
+                            <!-- Toggle Status / Ban form -->
+                            <form method="POST" action="{% url 'admin_hospitals' %}" class="d-inline">
+                                {% csrf_token %}
+                                <input type="hidden" name="hospital_id" value="{{ hosp.id }}">
+                                <input type="hidden" name="action" value="toggle_status">
+                                <button type="submit" 
+                                        class="admin-icon-action danger" 
+                                        title="{% if hosp.status == 'active' %}Suspend / Deactivate{% else %}Activate{% endif %}"
+                                        onclick="return confirm('Change status for this Hospital?');">
+                                    <i class="bi bi-slash-circle"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+
+                <!-- Hospital Detail Modal -->
+                <div class="modal fade" id="viewHospitalModal{{ hosp.id }}" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content border-0 shadow" style="border-radius: 14px;">
+                            <div class="modal-header border-bottom pb-3">
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="hospital-avatar-box mb-0">
+                                        <i class="bi bi-hospital"></i>
+                                    </div>
+                                    <div>
+                                        <h5 class="modal-title fw-bold text-dark mb-0">{{ hosp.hospital_name }}</h5>
+                                        <span class="text-muted small">License: {{ hosp.license_number }}</span>
+                                    </div>
+                                </div>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body py-3">
+                                <div class="row g-3">
+                                    <div class="col-6">
+                                        <label class="text-muted small text-uppercase fw-bold">Contact Person</label>
+                                        <div class="fw-semibold text-dark">{{ hosp.contact_person }}</div>
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="text-muted small text-uppercase fw-bold">Current Status</label>
+                                        <div>
+                                            {% if hosp.status == 'pending' %}
+                                                <span class="status-pill status-pending">• Pending Approval</span>
+                                            {% elif hosp.status == 'active' %}
+                                                <span class="status-pill status-active">• Active</span>
+                                            {% elif hosp.status == 'suspended' or hosp.status == 'disabled' %}
+                                                <span class="status-pill status-suspended">• Suspended</span>
+                                            {% else %}
+                                                <span class="status-pill status-rejected">• {{ hosp.status|capfirst }}</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="text-muted small text-uppercase fw-bold">Phone Number</label>
+                                        <div class="fw-semibold text-dark">{{ hosp.phone }}</div>
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="text-muted small text-uppercase fw-bold">Email Address</label>
+                                        <div class="fw-semibold text-dark">{{ hosp.email }}</div>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="text-muted small text-uppercase fw-bold">Address / Facility Location</label>
+                                        <div class="p-2 bg-light rounded text-dark small">{{ hosp.address }}</div>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="text-muted small text-uppercase fw-bold">Has In-House Blood Bank</label>
+                                        <div class="fw-semibold text-dark">{{ hosp.has_blood_bank|capfirst }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-footer border-top pt-2">
+                                {% if hosp.status != 'active' %}
+                                    <form method="POST" action="{% url 'admin_hospitals' %}" class="me-auto">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="hospital_id" value="{{ hosp.id }}">
+                                        <input type="hidden" name="action" value="approve">
+                                        <button type="submit" class="btn-admin-approve">Verify & Activate</button>
+                                    </form>
+                                {% endif %}
+                                <form method="POST" action="{% url 'admin_hospitals' %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="hospital_id" value="{{ hosp.id }}">
+                                    <input type="hidden" name="action" value="delete">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm" onclick="return confirm('Are you sure you want to permanently delete this hospital?');">
+                                        <i class="bi bi-trash"></i> Delete
+                                    </button>
+                                </form>
+                                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Edit Hospital Modal (Blood Bank Style) -->
+                <div class="modal fade" id="editHospitalModal{{ hosp.id }}" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content border-0 shadow" style="border-radius: 14px;">
+                            <div class="modal-header border-bottom pb-3">
+                                <h5 class="modal-title fw-bold text-dark mb-0">Manage Hospital Status</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <form method="POST" action="{% url 'admin_hospitals' %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="hospital_id" value="{{ hosp.id }}">
+                                <div class="modal-body py-3">
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-bold">Organization Name</label>
+                                        <input type="text" class="form-control" value="{{ hosp.hospital_name }}" readonly>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-bold">Select Action / Status</label>
+                                        <select name="action" class="form-select">
+                                            <option value="approve" {% if hosp.status == 'active' %}selected{% endif %}>Approve / Set Active</option>
+                                            <option value="pending" {% if hosp.status == 'pending' %}selected{% endif %}>Mark Pending Review</option>
+                                            <option value="reject" {% if hosp.status == 'rejected' or hosp.status == 'suspended' or hosp.status == 'disabled' %}selected{% endif %}>Reject / Suspend Facility</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="modal-footer border-top pt-2">
+                                    <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                    <button type="submit" class="btn btn-sm btn-danger px-3">Update Status</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center py-5 text-muted">
+                        <i class="bi bi-hospital fs-1 d-block mb-2 text-secondary"></i>
+                        No hospital records found matching the criteria.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination Footer -->
+    <div class="admin-pagination-box">
+        <span>Showing 1 to {{ hospitals|length }} of {{ total_hospitals }} entries</span>
+        <div class="d-flex gap-1">
+            <span class="admin-page-btn"><i class="bi bi-chevron-left"></i></span>
+            <span class="admin-page-btn active">1</span>
+            <span class="admin-page-btn"><i class="bi bi-chevron-right"></i></span>
+        </div>
+    </div>
+</div>
+{% endblock %}

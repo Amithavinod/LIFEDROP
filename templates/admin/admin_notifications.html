@@ -1,0 +1,54 @@
+{% extends 'admin/admin_base.html' %}
+{% load static %}
+
+{% block title %}LifeDrop | System Notifications{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+        <div class="admin-breadcrumb-tag">
+            <i class="bi bi-bell"></i> SYSTEM ALERTS
+        </div>
+        <h1 class="admin-page-title">Registration Notifications</h1>
+        <p class="admin-page-desc">
+            Administrative alerts regarding pending hospital and blood bank facility registrations awaiting verification.
+        </p>
+    </div>
+</div>
+
+<div class="admin-table-card">
+    <div class="admin-table-header">
+        <h5 class="admin-table-title">Facility Registrations Queue</h5>
+        <span class="admin-table-badge-count">{{ notifications|length }} registrations awaiting action</span>
+    </div>
+
+    <div class="p-3">
+        <div class="d-flex flex-column gap-3">
+            {% for n in notifications %}
+            <div class="p-3 rounded border d-flex align-items-start gap-3 {% if n.type == 'danger' %}bg-danger-subtle border-danger-subtle{% elif n.type == 'warning' %}bg-warning-subtle border-warning-subtle{% elif n.type == 'info' %}bg-info-subtle border-info-subtle{% else %}bg-light{% endif %}">
+                <div class="fs-4 text-{{ n.type }}">
+                    <i class="bi {{ n.icon }}"></i>
+                </div>
+                <div class="flex-grow-1">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <h6 class="fw-bold text-dark mb-0">{{ n.title }}</h6>
+                        <span class="text-muted small">{{ n.time }}</span>
+                    </div>
+                    <p class="text-dark small mb-2">{{ n.message }}</p>
+                    {% if n.link %}
+                        <a href="{{ n.link }}" class="btn btn-sm btn-dark py-1 px-3" style="font-size: 0.8rem; border-radius: 6px;">
+                            {{ n.link_text }} &rarr;
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+            {% empty %}
+            <div class="text-center py-5 text-muted">
+                <i class="bi bi-bell-slash fs-1 d-block mb-2 text-secondary"></i>
+                No new notifications or system alerts at this moment.
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

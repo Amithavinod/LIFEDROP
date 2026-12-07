@@ -1,0 +1,309 @@
+{% extends 'admin/admin_base.html' %}
+{% load static %}
+
+{% block title %}LifeDrop | Manage Donors & Blood Banks{% endblock %}
+
+{% block content %}
+<!-- Page Header (Exact match to Screenshot 1) -->
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+        <h1 class="admin-page-title">Manage Donors & Blood Banks</h1>
+        <p class="admin-page-desc">
+            Oversee the LifeDrop ecosystem. Monitor registered donors, manage blood bank affiliations, and maintain operational integrity.
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        <div class="dropdown">
+            <button class="btn-admin-filter dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="bi bi-funnel"></i> Filters
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 p-2" style="border-radius: 10px; min-width: 180px;">
+                <li><h6 class="dropdown-header text-uppercase text-muted" style="font-size: 0.7rem;">Filter by Status</h6></li>
+                <li><a class="dropdown-item rounded py-1.5 {% if current_status == 'all' or not current_status %}active{% endif %}" href="?status=all">All Facilities</a></li>
+                <li><a class="dropdown-item rounded py-1.5 {% if current_status == 'active' %}active{% endif %}" href="?status=active">Active / Verified</a></li>
+                <li><a class="dropdown-item rounded py-1.5 {% if current_status == 'pending' %}active{% endif %}" href="?status=pending">Pending Verification</a></li>
+                <li><a class="dropdown-item rounded py-1.5 {% if current_status == 'suspended' or current_status == 'disabled' %}active{% endif %}" href="?status=suspended">Suspended / Disabled</a></li>
+                <li><a class="dropdown-item rounded py-1.5 {% if current_status == 'rejected' %}active{% endif %}" href="?status=rejected">Rejected</a></li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Left Sub-nav pills (Screenshot 1) -->
+    <div class="col-12 col-md-auto">
+        <div class="admin-subnav-box">
+            <a href="{% url 'admin_donors' %}" class="admin-subnav-btn">
+                Donors
+            </a>
+            <a href="{% url 'admin_bloodbanks' %}" class="admin-subnav-btn active">
+                Blood Banks
+            </a>
+        </div>
+    </div>
+
+    <!-- Stat Cards (Screenshot 1: Green Total Donors, Blue Blood Banks) -->
+    <div class="col-12 col-md">
+        <div class="row g-3">
+            <!-- Stat: Total Donors -->
+            <div class="col-12 col-sm-6">
+                <div class="admin-stat-card">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div class="admin-stat-icon" style="background-color: #ecfdf5; color: #10b981; width: 44px; height: 44px; font-size: 1.35rem;">
+                            <i class="bi bi-people-fill"></i>
+                        </div>
+                        <div class="text-end">
+                            <span class="admin-stat-label">TOTAL DONORS</span>
+                            <div class="admin-stat-val text-dark mt-1">{{ total_donors }}</div>
+                        </div>
+                    </div>
+                    <div class="admin-accent-line accent-green mt-3"></div>
+                </div>
+            </div>
+
+            <!-- Stat: Blood Banks -->
+            <div class="col-12 col-sm-6">
+                <div class="admin-stat-card">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div class="admin-stat-icon" style="background-color: #eff6ff; color: #2563eb; width: 44px; height: 44px; font-size: 1.35rem;">
+                            <i class="bi bi-bank2"></i>
+                        </div>
+                        <div class="text-end">
+                            <span class="admin-stat-label">BLOOD BANKS</span>
+                            <div class="admin-stat-val text-dark mt-1">{{ total_bloodbanks }}</div>
+                        </div>
+                    </div>
+                    <div class="admin-accent-line accent-blue mt-3"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Table Card: Affiliated Blood Banks (Screenshot 1) -->
+<div class="admin-table-card">
+    <div class="admin-table-header">
+        <div>
+            <h5 class="admin-table-title">Affiliated Blood Banks</h5>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+            <span class="admin-table-badge-count">Showing {{ blood_banks|length }} entries</span>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table-admin-custom">
+            <thead>
+                <tr>
+                    <th>BANK ID</th>
+                    <th>ORGANIZATION NAME</th>
+                    <th>LOCATION</th>
+                    <th>STATUS</th>
+                    <th class="text-end">ACTIONS</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for bb in blood_banks %}
+                <tr>
+                    <!-- Bank ID -->
+                    <td>
+                        <span class="fw-semibold text-secondary">{{ bb.license_number }}</span>
+                    </td>
+
+                    <!-- Organization Name + Icon -->
+                    <td>
+                        <div class="d-flex align-items-center">
+                            <div class="bloodbank-avatar-box">
+                                <i class="bi bi-hospital"></i>
+                            </div>
+                            <div>
+                                <div class="fw-bold text-dark">{{ bb.blood_bank_name }}</div>
+                                <div class="text-muted small">
+                                    {% if bb.status == 'active' %}
+                                        <i class="bi bi-patch-check-fill text-primary me-1"></i>Verified Facility
+                                    {% else %}
+                                        <i class="bi bi-clock me-1"></i>Verification Pending
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Location -->
+                    <td>
+                        <span class="text-muted text-truncate d-inline-block" style="max-width: 250px;" title="{{ bb.address }}">{{ bb.address }}</span>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        {% if bb.status == 'active' %}
+                            <span class="status-pill status-active">• Active</span>
+                        {% elif bb.status == 'pending' %}
+                            <span class="status-pill status-pending">• Pending</span>
+                        {% elif bb.status == 'rejected' %}
+                            <span class="status-pill status-rejected">• Rejected</span>
+                        {% elif bb.status == 'suspended' or bb.status == 'disabled' %}
+                            <span class="status-pill status-suspended">• Suspended</span>
+                        {% else %}
+                            <span class="status-pill status-completed">• {{ bb.status|capfirst }}</span>
+                        {% endif %}
+                    </td>
+
+                    <!-- Actions (Screenshot 1: Eye view, Edit pencil, Slash/Ban) -->
+                    <td class="text-end">
+                        <div class="d-inline-flex align-items-center gap-1">
+                            <!-- View Details Modal Trigger -->
+                            <button type="button" 
+                                    class="admin-icon-action" 
+                                    title="View Facility Details"
+                                    data-bs-toggle="modal" 
+                                    data-bs-target="#viewBloodBankModal{{ bb.id }}">
+                                <i class="bi bi-eye"></i>
+                            </button>
+
+                            <!-- Edit/Status Action Modal Trigger -->
+                            <button type="button" 
+                                    class="admin-icon-action" 
+                                    title="Edit Blood Bank"
+                                    data-bs-toggle="modal" 
+                                    data-bs-target="#editBloodBankModal{{ bb.id }}">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+
+                            <!-- Toggle Status / Ban form -->
+                            <form method="POST" action="{% url 'admin_bloodbanks' %}" class="d-inline">
+                                {% csrf_token %}
+                                <input type="hidden" name="blood_bank_id" value="{{ bb.id }}">
+                                <input type="hidden" name="action" value="toggle_status">
+                                <button type="submit" 
+                                        class="admin-icon-action danger" 
+                                        title="{% if bb.status == 'active' %}Suspend / Deactivate{% else %}Activate{% endif %}"
+                                        onclick="return confirm('Change status for this Blood Bank?');">
+                                    <i class="bi bi-slash-circle"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+
+                <!-- View Blood Bank Details Modal -->
+                <div class="modal fade" id="viewBloodBankModal{{ bb.id }}" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content border-0 shadow" style="border-radius: 14px;">
+                            <div class="modal-header border-bottom pb-3">
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="bloodbank-avatar-box mb-0">
+                                        <i class="bi bi-bank2"></i>
+                                    </div>
+                                    <div>
+                                        <h5 class="modal-title fw-bold text-dark mb-0">{{ bb.blood_bank_name }}</h5>
+                                        <span class="text-muted small">Facility ID: {{ bb.license_number }}</span>
+                                    </div>
+                                </div>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body py-3">
+                                <div class="row g-3">
+                                    <div class="col-6">
+                                        <label class="text-muted small text-uppercase fw-bold">Contact Person</label>
+                                        <div class="fw-semibold text-dark">{{ bb.contact_person }}</div>
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="text-muted small text-uppercase fw-bold">Verification Status</label>
+                                        <div>
+                                            {% if bb.status == 'active' %}
+                                                <span class="status-pill status-active">• Active & Verified</span>
+                                            {% elif bb.status == 'pending' %}
+                                                 <span class="status-pill status-pending">• Pending Verification</span>
+                                            {% elif bb.status == 'suspended' or bb.status == 'disabled' %}
+                                                <span class="status-pill status-suspended">• Suspended</span>
+                                            {% else %}
+                                                <span class="status-pill status-rejected">• {{ bb.status|capfirst }}</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="text-muted small text-uppercase fw-bold">Direct Helpline</label>
+                                        <div class="fw-semibold text-dark">{{ bb.phone }}</div>
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="text-muted small text-uppercase fw-bold">Official Email</label>
+                                        <div class="fw-semibold text-dark">{{ bb.email }}</div>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="text-muted small text-uppercase fw-bold">Facility Location / Address</label>
+                                        <div class="p-2 bg-light rounded text-dark small">{{ bb.address }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-footer border-top pt-2">
+                                {% if bb.status != 'active' %}
+                                    <form method="POST" action="{% url 'admin_bloodbanks' %}" class="me-auto">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="blood_bank_id" value="{{ bb.id }}">
+                                        <input type="hidden" name="action" value="approve">
+                                        <button type="submit" class="btn-admin-approve">Verify & Activate</button>
+                                    </form>
+                                {% endif %}
+                                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Edit Blood Bank Modal -->
+                <div class="modal fade" id="editBloodBankModal{{ bb.id }}" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content border-0 shadow" style="border-radius: 14px;">
+                            <div class="modal-header border-bottom pb-3">
+                                <h5 class="modal-title fw-bold text-dark mb-0">Manage Blood Bank Status</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <form method="POST" action="{% url 'admin_bloodbanks' %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="blood_bank_id" value="{{ bb.id }}">
+                                <div class="modal-body py-3">
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-bold">Organization Name</label>
+                                        <input type="text" class="form-control" value="{{ bb.blood_bank_name }}" readonly>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-bold">Select Action / Status</label>
+                                        <select name="action" class="form-select">
+                                            <option value="approve" {% if bb.status == 'active' %}selected{% endif %}>Approve / Set Active</option>
+                                            <option value="pending" {% if bb.status == 'pending' %}selected{% endif %}>Mark Pending Review</option>
+                                            <option value="reject" {% if bb.status == 'rejected' %}selected{% endif %}>Reject / Suspend Facility</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="modal-footer border-top pt-2">
+                                    <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                    <button type="submit" class="btn btn-sm btn-danger px-3">Update Status</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center py-5 text-muted">
+                        <i class="bi bi-bank2 fs-1 d-block mb-2 text-secondary"></i>
+                        No blood bank records found.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination Footer -->
+    <div class="admin-pagination-box">
+        <span>Showing 1 to {{ blood_banks|length }} of {{ total_bloodbanks }} entries</span>
+        <div class="d-flex gap-1">
+            <span class="admin-page-btn"><i class="bi bi-chevron-left"></i></span>
+            <span class="admin-page-btn active">1</span>
+            <span class="admin-page-btn"><i class="bi bi-chevron-right"></i></span>
+        </div>
+    </div>
+</div>
+{% endblock %}

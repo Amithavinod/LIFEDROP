@@ -1,0 +1,324 @@
+{% extends 'admin/admin_base.html' %}
+{% load static %}
+
+{% block title %}LifeDrop | Monitor All Blood Requests{% endblock %}
+
+{% block content %}
+<!-- Section Breadcrumb & Header (Exact match to Screenshot 2) -->
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+        <div class="admin-breadcrumb-tag">
+            <i class="bi bi-graph-up-arrow"></i> ADMIN OVERSIGHT
+        </div>
+        <h1 class="admin-page-title">Monitor All Blood Requests</h1>
+    </div>
+    <div class="d-flex gap-2">
+        <button class="btn-admin-filter" type="button" title="Select Date Range">
+            <i class="bi bi-calendar3"></i> Date Filter
+        </button>
+        <div class="dropdown">
+            <button class="btn-admin-filter dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="bi bi-funnel"></i> Filters
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 p-2" style="border-radius: 10px; min-width: 190px;">
+                <li><h6 class="dropdown-header text-uppercase text-muted" style="font-size: 0.7rem;">Filter by Status</h6></li>
+                <li><a class="dropdown-item rounded py-1.5 {% if not current_status or current_status == 'all' %}active{% endif %}" href="?status=all">All Requests</a></li>
+                <li><a class="dropdown-item rounded py-1.5 {% if current_status == 'pending' %}active{% endif %}" href="?status=pending">Pending Verification</a></li>
+                <li><a class="dropdown-item rounded py-1.5 {% if current_status == 'active' %}active{% endif %}" href="?status=active">Active Requests</a></li>
+                <li><a class="dropdown-item rounded py-1.5 {% if current_status == 'rejected' %}active{% endif %}" href="?status=rejected">Rejected</a></li>
+                <li><a class="dropdown-item rounded py-1.5 {% if current_status == 'completed' %}active{% endif %}" href="?status=completed">Completed</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><h6 class="dropdown-header text-uppercase text-muted" style="font-size: 0.7rem;">Emergency Status</h6></li>
+                <li><a class="dropdown-item rounded py-1.5" href="?emergency=yes">Emergency Urgent Only</a></li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<!-- 4 Stat Cards with Bottom Lines (Exact match to Screenshot 2) -->
+<div class="row g-3 mb-4">
+    <!-- Card 1: ALL TIME / Total Requests (Blue) -->
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="admin-stat-card">
+            <div class="admin-stat-top">
+                <div class="admin-stat-icon" style="background-color: #eff6ff; color: #2563eb;">
+                    <i class="bi bi-file-earmark-text"></i>
+                </div>
+                <span class="admin-stat-label">ALL TIME</span>
+            </div>
+            <div class="admin-stat-val">{{ total_requests }}</div>
+            <div>
+                <span class="admin-stat-sub">Total Requests</span>
+                <div class="admin-accent-line accent-blue"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card 2: AWAITING APPROVAL / Pending Verification (Red) -->
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="admin-stat-card">
+            <div class="admin-stat-top">
+                <div class="admin-stat-icon" style="background-color: #fef2f2; color: #dc2626;">
+                    <i class="bi bi-clock-history"></i>
+                </div>
+                <span class="admin-stat-label text-danger">AWAITING APPROVAL</span>
+            </div>
+            <div class="admin-stat-val text-danger">{{ pending_requests }}</div>
+            <div>
+                <span class="admin-stat-sub">Pending Verification</span>
+                <div class="admin-accent-line accent-red"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card 3: IN PROGRESS / Active Requests (Green) -->
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="admin-stat-card">
+            <div class="admin-stat-top">
+                <div class="admin-stat-icon" style="background-color: #ecfdf5; color: #10b981;">
+                    <i class="bi bi-droplet-half"></i>
+                </div>
+                <span class="admin-stat-label text-success">IN PROGRESS</span>
+            </div>
+            <div class="admin-stat-val">{{ active_requests }}</div>
+            <div>
+                <span class="admin-stat-sub">Active Requests</span>
+                <div class="admin-accent-line accent-green"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card 4: THIS MONTH / Completed Requests (Dark) -->
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="admin-stat-card">
+            <div class="admin-stat-top">
+                <div class="admin-stat-icon" style="background-color: #f3f4f6; color: #374151;">
+                    <i class="bi bi-check2-circle"></i>
+                </div>
+                <span class="admin-stat-label">THIS MONTH</span>
+            </div>
+            <div class="admin-stat-val">{{ completed_requests }}</div>
+            <div>
+                <span class="admin-stat-sub">Completed Requests</span>
+                <div class="admin-accent-line accent-dark"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Table Card: All Blood Requests (Screenshot 2) -->
+<div class="admin-table-card">
+    <div class="admin-table-header">
+        <div>
+            <h5 class="admin-table-title">All Blood Requests</h5>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <span class="admin-table-badge-count">Showing {{ requests|length }} entries</span>
+            <div class="dropdown">
+                <button class="btn btn-link text-muted p-1" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="bi bi-three-dots-vertical"></i>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 p-2" style="border-radius: 8px;">
+                    <li><a class="dropdown-item small" href="?status=all">Show All</a></li>
+                    <li><a class="dropdown-item small" href="{% url 'admin_reports' %}">View Reports</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table-admin-custom">
+            <thead>
+                <tr>
+                    <th>REQUEST ID</th>
+                    <th>PATIENT</th>
+                    <th>HOSPITAL</th>
+                    <th>GROUP</th>
+                    <th>UNITS</th>
+                    <th>STATUS</th>
+                    <th>REQUESTED ON</th>
+                    <th class="text-end">ACTION</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for req in requests_list %}
+                <tr>
+                    <!-- Request ID (Crimson Bold Text e.g. REQ1259) -->
+                    <td>
+                        <span class="req-id-tag">REQ{{ req.id|stringformat:"04d" }}</span>
+                        {% if req.emergency == 'yes' %}
+                            <span class="badge bg-danger ms-1" style="font-size: 0.65rem;">URGENT</span>
+                        {% endif %}
+                    </td>
+
+                    <!-- Patient Name -->
+                    <td>
+                        <span class="fw-semibold text-dark">{{ req.patient_name|default:req.PATIENT.name|default:"—" }}</span>
+                    </td>
+
+                    <!-- Hospital -->
+                    <td>
+                        <span class="text-muted text-truncate d-inline-block" style="max-width: 180px;" title="{{ req.HOSPITAL.hospital_name }}">
+                            {{ req.HOSPITAL.hospital_name|default:"—" }}
+                        </span>
+                    </td>
+
+                    <!-- Blood Group (B+, O+, A- in bold red text) -->
+                    <td>
+                        <span class="blood-group-tag">{{ req.blood_group }}</span>
+                    </td>
+
+                    <!-- Units -->
+                    <td>
+                        <span class="text-secondary small">{{ req.units_required|default:"—" }}</span>
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                        {% if req.request_status|lower == 'pending' %}
+                            <span class="status-pill status-pending">• Pending</span>
+                        {% elif req.request_status|lower == 'active' or req.request_status|lower == 'approved' or req.request_status|lower == 'dispatched' %}
+                            <span class="status-pill status-active">• Active</span>
+                        {% elif req.request_status|lower == 'completed' %}
+                            <span class="status-pill status-completed">• Completed</span>
+                        {% elif req.request_status|lower == 'rejected' %}
+                            <span class="status-pill status-rejected">• Rejected</span>
+                        {% elif 'time' in req.request_status|lower or 'expire' in req.request_status|lower %}
+                            <span class="status-pill status-timedout">• Timed Out</span>
+                        {% else %}
+                            <span class="status-pill status-completed">• {{ req.request_status|capfirst }}</span>
+                        {% endif %}
+                    </td>
+
+                    <!-- Requested On -->
+                    <td>
+                        <span class="text-muted small">{{ req.created_at|default:"—" }}</span>
+                    </td>
+
+                    <!-- Action: Eye Icon (Screenshot 2) -->
+                    <td class="text-end">
+                        <button type="button" 
+                                class="admin-icon-action" 
+                                title="View Request Details"
+                                data-bs-toggle="modal" 
+                                data-bs-target="#viewRequestModal{{ req.id }}">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </td>
+                </tr>
+
+                <!-- Request Details Modal -->
+                <div class="modal fade" id="viewRequestModal{{ req.id }}" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered modal-lg">
+                        <div class="modal-content border-0 shadow" style="border-radius: 14px;">
+                            <div class="modal-header border-bottom pb-3">
+                                <div>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <h5 class="modal-title fw-bold text-dark mb-0">Request REQ{{ req.id|stringformat:"04d" }}</h5>
+                                        {% if req.emergency == 'yes' %}
+                                            <span class="badge bg-danger">EMERGENCY CRITICAL</span>
+                                        {% endif %}
+                                    </div>
+                                    <span class="text-muted small">Submitted On: {{ req.created_at }}</span>
+                                </div>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body py-3">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="text-muted small text-uppercase fw-bold">Patient Name</label>
+                                        <div class="fw-semibold text-dark fs-6">{{ req.patient_name|default:req.PATIENT.name|default:"N/A" }}</div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="text-muted small text-uppercase fw-bold">Blood Group Required</label>
+                                        <div><span class="blood-group-tag fs-5">{{ req.blood_group }}</span></div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="text-muted small text-uppercase fw-bold">Hospital Facility</label>
+                                        <div class="fw-semibold text-dark">{{ req.HOSPITAL.hospital_name }}</div>
+                                        <div class="text-muted small">{{ req.HOSPITAL.address }}</div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="text-muted small text-uppercase fw-bold">Units Needed</label>
+                                        <div class="fw-semibold text-dark fs-6">{{ req.units_required }}</div>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="text-muted small text-uppercase fw-bold">Clinical Notes / Diagnosis</label>
+                                        <div class="p-2 bg-light rounded text-dark small">{{ req.description|default:"No description provided." }}</div>
+                                    </div>
+                                    {% if req.document %}
+                                    <div class="col-12">
+                                        <label class="text-muted small text-uppercase fw-bold">Medical Document</label>
+                                        <div>
+                                            <a href="{{ req.document.url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                                <i class="bi bi-file-earmark-medical me-1"></i> View Attached Prescription
+                                            </a>
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="modal-footer border-top pt-2">
+                                <form method="POST" action="{% url 'admin_requests' %}" class="me-auto">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="request_id" value="{{ req.id }}">
+                                    <input type="hidden" name="action" value="delete">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm" onclick="return confirm('Delete this request permanently?');">
+                                        <i class="bi bi-trash"></i> Delete
+                                    </button>
+                                </form>
+
+                                {% if req.request_status == 'pending' %}
+                                    <form method="POST" action="{% url 'admin_requests' %}" class="d-inline">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="request_id" value="{{ req.id }}">
+                                        <input type="hidden" name="action" value="approve">
+                                        <button type="submit" class="btn-admin-approve">Approve Request</button>
+                                    </form>
+                                    <form method="POST" action="{% url 'admin_requests' %}" class="d-inline">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="request_id" value="{{ req.id }}">
+                                        <input type="hidden" name="action" value="reject">
+                                        <button type="submit" class="btn-admin-reject">Reject Request</button>
+                                    </form>
+                                {% elif req.request_status == 'active' or req.request_status == 'approved' %}
+                                    <form method="POST" action="{% url 'admin_requests' %}" class="d-inline">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="request_id" value="{{ req.id }}">
+                                        <input type="hidden" name="action" value="complete">
+                                        <button type="submit" class="btn btn-success btn-sm">Mark as Completed</button>
+                                    </form>
+                                {% endif %}
+
+                                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="text-center py-5 text-muted">
+                        <i class="bi bi-file-earmark-x fs-1 d-block mb-2 text-secondary"></i>
+                        No blood request records found.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination (Screenshot 2 footer) -->
+    <div class="admin-pagination-box">
+        <span>Showing 1 to {{ requests_list|length }} of {{ total_requests }} entries</span>
+        <div class="d-flex gap-1 align-items-center">
+            <span class="admin-page-btn"><i class="bi bi-chevron-left"></i></span>
+            <span class="admin-page-btn active">1</span>
+            <span class="admin-page-btn">2</span>
+            <span class="admin-page-btn">3</span>
+            <span class="text-muted px-1">...</span>
+            <span class="admin-page-btn">37</span>
+            <span class="admin-page-btn"><i class="bi bi-chevron-right"></i></span>
+        </div>
+    </div>
+</div>
+{% endblock %}

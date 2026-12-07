@@ -1,0 +1,1602 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LifeDrop | Blood Bank Dashboard</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
+
+        :root {
+            --primary-red: #d62828;
+            --primary-red-hover: #b31010;
+            --sidebar-width: 280px;
+            --bg-light: #f9fbfd;
+            --border-color: #f1f4f8;
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+            --border-radius-lg: 1.25rem;
+            --border-radius-md: 0.85rem;
+            --border-radius-sm: 0.5rem;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            font-family: 'Outfit', sans-serif;
+            color: var(--text-dark);
+            overflow-x: hidden;
+        }
+
+        /* Sidebar Styling */
+        .sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background-color: #ffffff;
+            border-right: 1px solid var(--border-color);
+            padding: 2rem 1.5rem;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .sidebar-logo i {
+            color: var(--primary-red);
+        }
+
+        .nav-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            flex-grow: 1;
+        }
+
+        .nav-item-link {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.9rem 1.25rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 500;
+            border-radius: var(--border-radius-md);
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .nav-item-link:hover {
+            color: var(--text-dark);
+            background-color: #f8fafc;
+        }
+
+        .nav-item-link.active {
+            background-color: var(--primary-red);
+            color: #ffffff;
+            box-shadow: 0 4px 15px rgba(214, 40, 40, 0.15);
+        }
+
+        /* Profile in Sidebar Footer */
+        .sidebar-profile {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            padding: 1.25rem;
+            background-color: #f8fafc;
+            border-radius: var(--border-radius-md);
+            margin-top: auto;
+        }
+
+        .sidebar-profile-avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background-color: var(--primary-red);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .sidebar-profile-info {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .sidebar-profile-name {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            overflow: hidden;
+        }
+
+        .sidebar-profile-role {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        /* Main Content Layout */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .top-navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .search-container {
+            position: relative;
+            width: 320px;
+        }
+
+        .search-input {
+            width: 100%;
+            background-color: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 50px;
+            padding: 0.65rem 1rem 0.65rem 2.5rem;
+            font-size: 0.9rem;
+            color: var(--text-dark);
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .search-input:focus {
+            border-color: var(--primary-red);
+            box-shadow: 0 0 0 3px rgba(214, 40, 40, 0.08);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .action-icon-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #ffffff;
+            border: 1px solid var(--border-color);
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            transition: all 0.2s ease;
+        }
+
+        .action-icon-btn:hover {
+            background-color: #f8fafc;
+            color: var(--primary-red);
+        }
+
+        /* Cards & Metrics */
+        .custom-card {
+            background-color: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius-lg);
+            padding: 1.75rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.01);
+            margin-bottom: 1.75rem;
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .btn-theme {
+            background-color: var(--primary-red);
+            color: #ffffff;
+            border: none;
+            border-radius: var(--border-radius-md);
+            padding: 0.65rem 1.25rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+
+        .btn-theme:hover {
+            background-color: var(--primary-red-hover);
+            color: #ffffff;
+        }
+
+        .btn-outline-theme {
+            background-color: #ffffff;
+            color: var(--text-dark);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius-md);
+            padding: 0.65rem 1.25rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.2s ease;
+        }
+
+        .btn-outline-theme:hover {
+            background-color: #f8fafc;
+            border-color: var(--text-muted);
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 1100px) {
+            .metrics-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .metric-card {
+            background-color: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius-lg);
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.005);
+        }
+
+        .metric-info h5 {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+        }
+
+        .metric-info h2 {
+            font-size: 2.15rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin: 0;
+        }
+
+        .metric-icon-box {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.35rem;
+        }
+
+        .bg-red-light { background-color: #fff1f1; color: var(--primary-red); }
+        .bg-yellow-light { background-color: #fffbeb; color: #d97706; }
+        .bg-green-light { background-color: #f0fdf4; color: #16a34a; }
+
+        /* Current Stock Cards */
+        .stock-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.25rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 1200px) {
+            .stock-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 576px) {
+            .stock-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .stock-card {
+            background-color: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius-md);
+            padding: 1.25rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.002);
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .stock-card:hover {
+            transform: translateY(-2px);
+            border-color: #e2e8f0;
+        }
+
+        .stock-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.85rem;
+        }
+
+        .blood-type-label {
+            font-size: 1.85rem;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .stock-badge {
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 0.25rem 0.5rem;
+            border-radius: 50px;
+        }
+
+        .badge-instock { background-color: #e6fffa; color: #008767; }
+        .badge-lowstock { background-color: #fff5f5; color: #b31010; }
+
+        .stock-units {
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 0.75rem;
+        }
+
+        .progress-bar-custom {
+            height: 6px;
+            background-color: #f1f5f9;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background-color: #10b981;
+            border-radius: 10px;
+        }
+
+        .progress-bar-fill.low {
+            background-color: var(--primary-red);
+        }
+
+        /* Supply Logs */
+        .supply-log-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 1.25rem;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius-md);
+            margin-bottom: 0.75rem;
+            background-color: #ffffff;
+        }
+
+        .supply-log-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .supply-log-icon {
+            font-size: 1.35rem;
+        }
+
+        .supply-log-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin: 0;
+        }
+
+        .supply-log-meta {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .supply-log-time {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        /* Tab Panels */
+        .tab-panel {
+            display: none;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        /* Tables */
+        .table-custom {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        .table-custom th {
+            background-color: #f8fafc;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .table-custom td {
+            padding: 1rem 1.25rem;
+            font-size: 0.9rem;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-dark);
+        }
+
+        .table-custom tr:last-child td {
+            border-bottom: none;
+        }
+
+        .badge-status {
+            padding: 0.25rem 0.65rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge-status.approved, .badge-status.accepted { background-color: #ecfdf5; color: #065f46; }
+        .badge-status.pending { background-color: #fffbeb; color: #92400e; }
+        .badge-status.completed { background-color: #eff6ff; color: #1e40af; }
+        .badge-status.rejected { background-color: #fef2f2; color: #991b1b; }
+        .badge-status.timed-out { background-color: #f1f5f9; color: #64748b; border: 1px dashed #cbd5e1; }
+        .badge-status.assigned { background-color: #e0e7ff; color: #4338ca; }
+
+        /* Status Badge - Hospital Consistent Design */
+        .status-badge {
+            display: inline-block;
+            padding: 0.35rem 0.75rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            border-radius: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+        }
+
+        .status-badge.pending { background-color: #f1f5f9; color: #475569; }
+        .status-badge.approved, .status-badge.accepted { background-color: #dcfce7; color: #15803d; }
+        .status-badge.rejected { background-color: #fee2e2; color: #b91c1c; }
+        .status-badge.completed { background-color: #e0f2fe; color: #0369a1; }
+        .status-badge.timed-out { background-color: #f8fafc; color: #64748b; border: 1px dashed #cbd5e1; }
+        .status-badge.assigned { background-color: #e0e7ff; color: #4338ca; }
+
+
+        /* Notification items styling */
+        .notification-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            padding: 1.25rem;
+            border-bottom: 1px solid var(--border-color);
+            background-color: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius-md);
+            margin-bottom: 0.75rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.005);
+            transition: transform 0.2s ease;
+        }
+
+        .notification-item:hover {
+            transform: translateY(-1px);
+        }
+
+        .notification-icon-box {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.15rem;
+            flex-shrink: 0;
+        }
+
+        .notification-details h6 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin: 0 0 0.15rem 0;
+        }
+
+        .notification-details p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin: 0 0 0.25rem 0;
+        }
+
+        .notification-details small {
+            font-size: 0.75rem;
+            color: #9ca3af;
+        }
+
+        .emergency-request-alert {
+            background-color: #fff1f2 !important;
+            border-left: 4px solid #e11d48 !important;
+            border-color: #fecdd3 !important;
+            box-shadow: 0 4px 15px rgba(225, 29, 72, 0.08) !important;
+        }
+
+        /* Real-Time Live Clock & Pulse Styles */
+        .realtime-clock-badge {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            padding: 0.45rem 1.15rem;
+            border-radius: 50rem;
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            font-size: 0.85rem;
+        }
+
+        .live-dot-pulse {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #10b981;
+            display: inline-block;
+            box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+            animation: pulse-green 2s infinite;
+            vertical-align: middle;
+        }
+
+        @keyframes pulse-green {
+            0% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+            }
+            70% {
+                transform: scale(1);
+                box-shadow: 0 0 0 6px rgba(16, 185, 129, 0);
+            }
+            100% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="dashboard-wrapper">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+        <a href="#" class="sidebar-logo">
+            <i class="bi bi-droplet-fill"></i> LifeDrop
+        </a>
+        <div class="nav-menu">
+            <a onclick="switchTab('dashboard')" class="nav-item-link active" id="tab-btn-dashboard">
+                <i class="bi bi-grid-1x2"></i> Dashboard
+            </a>
+            <a onclick="switchTab('requests')" class="nav-item-link" id="tab-btn-requests">
+                <i class="bi bi-file-earmark-medical"></i> View Requests
+            </a>
+            <a onclick="switchTab('donors')" class="nav-item-link" id="tab-btn-donors">
+                <i class="bi bi-people"></i> Accepted Donors
+            </a>
+            <a onclick="switchTab('donations')" class="nav-item-link" id="tab-btn-donations">
+                <i class="bi bi-heart-pulse"></i> Donation Records
+            </a>
+            <a onclick="switchTab('transfusions')" class="nav-item-link" id="tab-btn-transfusions">
+                <i class="bi bi-clock-history"></i> Transfusion Records
+            </a>
+            <a onclick="switchTab('history')" class="nav-item-link" id="tab-btn-history">
+                <i class="bi bi-journal-text"></i> Request History
+            </a>
+            <a onclick="switchTab('appointments')" class="nav-item-link" id="tab-btn-appointments">
+                <i class="bi bi-calendar2-check"></i> Appointments
+                {% if incoming_appointments %}
+                <span class="badge bg-danger ms-auto appt-badge" id="bb-sidebar-appt-count" style="padding: 0.25em 0.6em; border-radius: 50rem; font-size: 0.75rem;">{{ incoming_appointments|length }}</span>
+                {% endif %}
+            </a>
+            <a onclick="switchTab('notifications')" class="nav-item-link" id="tab-btn-notifications">
+                <i class="bi bi-bell"></i> Notifications
+                {% if notifications %}
+                <span class="badge bg-danger ms-auto notif-badge" id="bb-sidebar-notif-count" style="padding: 0.25em 0.6em; border-radius: 50rem; font-size: 0.75rem;">{{ notifications|length }}</span>
+                {% endif %}
+            </a>
+        </div>
+
+        <div class="sidebar-profile">
+            <div class="sidebar-profile-avatar">
+                {{ profile.contact_person|slice:":1"|upper|default:"H" }}
+            </div>
+            <div class="sidebar-profile-info">
+                <span class="sidebar-profile-name">{{ profile.contact_person|default:"Senior Hematologist" }}</span>
+                <span class="sidebar-profile-role">{{ profile.blood_bank_name }}</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content Panel -->
+    <main class="main-content">
+        <!-- Top Navbar -->
+        <header class="top-navbar">
+            <div></div>
+
+            <!-- Live Clock Widget -->
+            <div class="realtime-clock-badge d-none d-md-flex align-items-center gap-2 px-3 py-1.5 rounded-pill bg-white shadow-sm border">
+                <span class="live-dot-pulse"></span>
+                <span class="text-uppercase text-muted fw-bold" style="font-size: 0.72rem; letter-spacing: 0.05em;">Live:</span>
+                <span id="bb-realtime-date" class="small fw-semibold text-secondary">--</span>
+                <span class="text-muted opacity-50">·</span>
+                <span id="bb-realtime-clock" class="fw-bold text-danger font-monospace fs-6">--:--:--</span>
+            </div>
+
+            <div class="topbar-actions">
+                <button class="action-icon-btn position-relative" onclick="switchTab('notifications')" id="bb-topbar-notif-btn" title="Notifications">
+                    <i class="bi bi-bell"></i>
+                    {% if notifications and notifications|length > 0 %}
+                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger notif-badge" id="bb-topbar-notif-badge" style="font-size: 0.65rem; padding: 0.25em 0.45em;">
+                        {{ notifications|length }}
+                    </span>
+                    {% endif %}
+                </button>
+                <a href="{% url 'login' %}" class="action-icon-btn" title="Sign Out">
+                    <i class="bi bi-box-arrow-right"></i>
+                </a>
+            </div>
+        </header>
+
+        {% if messages %}
+            <div class="alert-custom-container mb-4">
+                {% for message in messages %}
+                    <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <!-- TAB 1: Dashboard Overview -->
+        <div class="tab-panel active" id="tab-panel-dashboard">
+            <div class="dashboard-header">
+                <div>
+                    <h2 class="fw-bold mb-0">Inventory Overview</h2>
+                    <p class="text-muted small mt-1 mb-0 d-flex align-items-center gap-2 flex-wrap">
+                        <span>Last Updated: <strong class="text-dark font-monospace" id="bb-last-update">{{ latest_update|default:"Just now" }}</strong></span>
+                    </p>
+                </div>
+                <div class="d-flex gap-2 align-items-center">
+                    <button class="btn-outline-theme" onclick="switchTab('donations')">
+                        <i class="bi bi-eye"></i> View History
+                    </button>
+                    <button class="btn-theme" data-bs-toggle="modal" data-bs-target="#updateInventoryModal">
+                        <i class="bi bi-plus-circle"></i> Update Inventory
+                    </button>
+                </div>
+            </div>
+
+            <!-- Metrics -->
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-info">
+                        <h5>Total Available Units</h5>
+                        <h2>{{ total_units }}</h2>
+                        {% if total_reserved_units > 0 %}
+                        <div class="mt-1">
+                            <span class="badge bg-warning-subtle text-warning border px-2 py-0.5 rounded-pill" style="font-size: 0.72rem;">
+                                <i class="bi bi-hourglass-split me-1"></i> {{ total_reserved_units }} Units Reserved
+                            </span>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="metric-icon-box bg-red-light">
+                        <i class="bi bi-droplet-fill"></i>
+                    </div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-info">
+                        <h5>Low Stock Alerts</h5>
+                        <h2>{{ low_stock_alerts }}</h2>
+                    </div>
+                    <div class="metric-icon-box bg-yellow-light">
+                        <i class="bi bi-exclamation-triangle-fill"></i>
+                    </div>
+                </div>
+                <div class="metric-card" onclick="switchTab('requests')" style="cursor: pointer;" title="Click to view requests">
+                    <div class="metric-info">
+                        <h5>Requests</h5>
+                        <h2>{{ pending_requests|length }}</h2>
+                    </div>
+                    <div class="metric-icon-box bg-red-light">
+                        <i class="bi bi-file-earmark-medical"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stock Cards -->
+            <h4 class="fw-bold mb-3">Current Stock</h4>
+            <div class="stock-grid">
+                {% for bg, item in inventory.items %}
+                <div class="stock-card">
+                    <div class="stock-header">
+                        <span class="blood-type-label">{{ bg }}</span>
+                        {% if item.low_stock %}
+                        <span class="stock-badge badge-lowstock"><i class="bi bi-exclamation-triangle"></i> Low Stock</span>
+                        {% endif %}
+                    </div>
+                    <div class="stock-units">{{ item.units_available }} Units Available</div>
+                    {% if item.reserved and item.reserved > 0 %}
+                    <div class="small text-warning fw-semibold mt-1" style="font-size: 0.75rem;">
+                        <i class="bi bi-hourglass-split"></i> {{ item.reserved }} Reserved (Pending Usage)
+                    </div>
+                    {% endif %}
+                    <div class="progress-bar-custom">
+                        <div class="progress-bar-fill {% if item.low_stock %}low{% endif %}" 
+                             style="width: {% if item.low_stock %}20%{% else %}80%{% endif %};"></div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Recent Supply Logs -->
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="fw-bold m-0">Recent Supply Logs</h4>
+                <a onclick="switchTab('donations')" class="text-danger fw-semibold small text-decoration-none" style="cursor: pointer;">View All &gt;</a>
+            </div>
+
+            <div class="supply-logs-list">
+                {% if recent_logs %}
+                    {% for log in recent_logs %}
+                    <div class="supply-log-item">
+                        <div class="supply-log-left">
+                            <i class="{{ log.icon }} supply-log-icon"></i>
+                            <div>
+                                <h6 class="supply-log-title">{{ log.type }} {{ log.units }} of {{ log.blood_group }}</h6>
+                                <span class="supply-log-meta">{% if log.type == 'Received' %}Source: {{ log.source }}{% else %}Destination: {{ log.source }}{% endif %}</span>
+                            </div>
+                        </div>
+                        <div class="supply-log-time">{{ log.time }}</div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center py-4 bg-white border border-light rounded-3">
+                        <i class="bi bi-clipboard2-x text-muted" style="font-size: 2rem;"></i>
+                        <p class="text-muted mt-2 small mb-0">No recent supply activity recorded.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- TAB 2: View Requests -->
+        <div class="tab-panel" id="tab-panel-requests">
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <div>
+                    <h2 class="fw-bold mb-1">Hospital & Patient Requests</h2>
+                    <p class="text-muted small mb-0">Review approved requests and supply blood when voluntary donor availability is low.</p>
+                </div>
+                <!-- Filter Pills -->
+                <div class="d-flex align-items-center gap-2">
+                    <button type="button" class="btn btn-sm btn-secondary text-white fw-semibold active" id="bb-filter-all" onclick="filterBBRequests('all', this)" style="border-radius: var(--border-radius-sm);">
+                        <i class="bi bi-grid-fill me-1"></i> All Requests ({{ pending_requests|length }})
+                    </button>
+
+                </div>
+            </div>
+
+
+            <div class="custom-card">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0">Pending Fulfillment (Approved by Hospital)</h5>
+                    <small class="text-muted">Showing <strong id="bb-requests-count-label">{{ pending_requests|length }}</strong> request(s)</small>
+                </div>
+                {% if pending_requests %}
+                    <div class="table-responsive">
+                    <table class="table-custom" id="bb-pending-requests-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Patient Name</th>
+                                <th>Hospital & Location</th>
+                                <th>Blood Group</th>
+                                <th>Units Required</th>
+                                <th>Donor Availability</th>
+                                <th>Bank Stock</th>
+                                <th>Required Date</th>
+                                <th class="text-end">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for req in pending_requests %}
+                            <tr class="bb-req-row" data-is-low="{{ req.is_low_donor_availability|yesno:'true,false' }}">
+                                <td><span class="fw-bold text-dark font-monospace">REQ{{ req.id|stringformat:"04d" }}</span></td>
+                                <td>
+                                    <div class="fw-semibold text-dark">{{ req.patient_name|default:req.PATIENT.name }}</div>
+                                    {% if req.age %}<small class="text-muted">{{ req.age }} yrs</small>{% endif %}
+                                </td>
+                                <td>
+                                    <div class="fw-medium">{{ req.HOSPITAL.hospital_name }}</div>
+                                    <small class="text-muted"><i class="bi bi-geo-alt"></i> {{ req.location|default:req.HOSPITAL.address }}</small>
+                                </td>
+                                <td><span class="badge bg-danger rounded-pill px-2.5 py-1 fs-6">{{ req.blood_group }}</span></td>
+                                <td>
+                                    <span class="fw-bold text-dark">{{ req.units_required }}</span>
+                                    {% if req.assigned_donor_count > 0 %}
+                                        <div class="small fw-semibold {% if req.is_fully_assigned %}text-success{% else %}text-primary{% endif %}">
+                                            {% if req.is_fully_assigned %}
+                                                <i class="bi bi-check-circle-fill me-1"></i>Covered by Donors
+                                            {% else %}
+                                                {{ req.remaining_units }} unit{{ req.remaining_units_float|pluralize }} remaining
+                                            {% endif %}
+                                        </div>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="badge {% if req.accepted_donor_count >= req.required_units_count %}bg-success-subtle text-success border border-success-subtle{% elif req.accepted_donor_count > 0 %}bg-warning-subtle text-warning border border-warning-subtle{% else %}bg-danger-subtle text-danger border border-danger-subtle{% endif %} px-2.5 py-1 rounded-pill fw-semibold">
+                                        {{ req.accepted_donor_count }}/{{ req.required_units_count }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge {% if req.bb_stock >= req.required_units_count %}bg-success-subtle text-success border border-success-subtle{% elif req.bb_stock > 0 %}bg-warning-subtle text-warning border border-warning-subtle{% else %}bg-danger-subtle text-danger border border-danger-subtle{% endif %} px-2.5 py-1 rounded-pill fw-semibold">
+                                        {{ req.bb_stock }}
+                                    </span>
+                                </td>
+                                <td>{{ req.required_date|date:"Y-m-d"|default:req.required_date|default:"Immediate" }}</td>
+                                <td class="text-end">
+                                    {% if req.is_fully_assigned %}
+                                        <button type="button" class="btn btn-sm btn-secondary fw-semibold d-inline-flex align-items-center gap-1" disabled title="All required units are covered by assigned donors">
+                                            <i class="bi bi-person-check-fill"></i> Donors Assigned
+                                        </button>
+                                    {% else %}
+                                        <form action="{% url 'bloodbank_home' %}" method="POST" class="d-inline">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="action" value="fulfill_request">
+                                            <input type="hidden" name="request_id" value="{{ req.id }}">
+                                            {% if req.is_low_donor_availability %}
+                                                <button type="submit" class="btn btn-sm btn-danger fw-semibold d-inline-flex align-items-center gap-1 shadow-sm" style="border-radius: var(--border-radius-sm);" {% if req.bb_stock == 0 %}disabled title="Cannot supply: 0 units in blood bank inventory"{% else %}title="Accept and supply {{ req.remaining_units }} remaining unit(s) from blood bank inventory"{% endif %}>
+                                                    <i class="bi bi-droplet-half"></i> Supply Blood{% if req.assigned_donor_count > 0 %} ({{ req.remaining_units }} Unit{{ req.remaining_units_float|pluralize }}){% endif %}
+                                                </button>
+                                            {% else %}
+                                                <button type="submit" class="btn btn-sm btn-success fw-semibold d-inline-flex align-items-center gap-1 shadow-sm" style="border-radius: var(--border-radius-sm);" {% if req.bb_stock == 0 %}disabled title="Cannot accept: 0 units in blood bank inventory"{% else %}title="Accept and fulfill {{ req.remaining_units }} remaining unit(s) from blood bank inventory"{% endif %}>
+                                                    <i class="bi bi-check-circle-fill"></i> Accept Request{% if req.assigned_donor_count > 0 %} ({{ req.remaining_units }} Unit{{ req.remaining_units_float|pluralize }}){% endif %}
+                                                </button>
+                                            {% endif %}
+                                        </form>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted text-center py-4 mb-0">No requests awaiting blood bank fulfillment at this moment.</p>
+                {% endif %}
+            </div>
+
+            <!-- Dispatched / Reserved Blood (Pending Usage) -->
+            <div class="custom-card mt-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <h5 class="fw-bold mb-0">Dispatched / Reserved Blood (Pending Hospital Usage)</h5>
+                        <small class="text-muted">These units are temporarily deducted from inventory. If unused by the hospital, click <strong>Return to Inventory</strong> to restore units.</small>
+                    </div>
+                    {% if active_allocations %}
+                    <span class="badge bg-warning-subtle text-warning border px-3 py-2 rounded-pill">
+                        <i class="bi bi-hourglass-split me-1"></i> {{ active_allocations|length }} Pending Dispatch(es)
+                    </span>
+                    {% endif %}
+                </div>
+                {% if active_allocations %}
+                    <table class="table-custom">
+                        <thead>
+                            <tr>
+                                <th>Allocation Ref</th>
+                                <th>Patient Name</th>
+                                <th>Hospital</th>
+                                <th>Blood Group</th>
+                                <th>Units Reserved</th>
+                                <th>Dispatched Time</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for alloc in active_allocations %}
+                            <tr>
+                                <td><span class="fw-bold text-dark">ALC{{ alloc.id }}</span></td>
+                                <td>{{ alloc.BLOOD_REQUEST.patient_name|default:alloc.BLOOD_REQUEST.PATIENT.name }}</td>
+                                <td>{{ alloc.BLOOD_REQUEST.HOSPITAL.hospital_name }}</td>
+                                <td><span class="badge bg-danger rounded-pill">{{ alloc.blood_group }}</span></td>
+                                <td><span class="fw-bold text-warning">{{ alloc.units_allocated }} Units</span></td>
+                                <td>{{ alloc.allocated_at|date:"Y-m-d H:i"|default:alloc.allocated_at }}</td>
+                                <td>
+                                    <span class="badge bg-warning-subtle text-dark border px-2.5 py-1 rounded-pill">
+                                        <i class="bi bi-clock-history me-1"></i> In Transit / Reserved
+                                    </span>
+                                </td>
+                                <td>
+                                    <form action="{% url 'bloodbank_home' %}" method="POST" class="d-inline" onsubmit="return confirm('Restore {{ alloc.units_allocated }} unit(s) of {{ alloc.blood_group }} back to blood bank inventory?');">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="return_unused_blood">
+                                        <input type="hidden" name="allocation_id" value="{{ alloc.id }}">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger fw-semibold" style="border-radius: var(--border-radius-sm);">
+                                            <i class="bi bi-arrow-counterclockwise"></i> Return to Inventory
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <p class="text-muted text-center py-3 mb-0">No active dispatches pending usage. All fulfilled units have either been confirmed used or returned.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- TAB 3: Accepted Donors -->
+        <div class="tab-panel" id="tab-panel-donors">
+            <h2 class="fw-bold mb-4">Accepted Donors</h2>
+            <div class="custom-card">
+                <h5 class="fw-bold mb-3">Donors Who Accepted Blood Requests</h5>
+                {% if accepted_donors %}
+                    <table class="table-custom">
+                        <thead>
+                            <tr>
+                                <th>Donor Name</th>
+                                <th>Blood Group</th>
+                                <th>Contact No</th>
+                                <th>Request Details</th>
+                                <th>Hospital</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for resp in accepted_donors %}
+                            <tr>
+                                <td>{{ resp.DONOR.USER.name }}</td>
+                                <td><span class="badge bg-danger rounded-pill">{{ resp.DONOR.blood_group }}</span></td>
+                                <td>{{ resp.DONOR.USER.phone }}</td>
+                                <td>REQ{{ resp.BLOOD_REQUEST.id }} ({{ resp.BLOOD_REQUEST.blood_group }})</td>
+                                <td>{{ resp.BLOOD_REQUEST.HOSPITAL.hospital_name }}</td>
+                                <td>
+                                    <span class="status-badge {% if resp.response_status == 'ACCEPTED' %}approved{% elif resp.response_status == 'ASSIGNED' %}assigned{% else %}pending{% endif %}">
+                                        {{ resp.response_status }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <p class="text-muted text-center py-4 mb-0">No donor responses received yet.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- TAB 4: Donation Records -->
+        <div class="tab-panel" id="tab-panel-donations">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="fw-bold mb-0">Donation Records</h2>
+                <button class="btn-theme" data-bs-toggle="modal" data-bs-target="#recordDonationModal">
+                    <i class="bi bi-plus-circle"></i> Record Donation
+                </button>
+            </div>
+            
+            <div class="custom-card">
+                <h5 class="fw-bold mb-3">All Donations & Supply Records at {{ profile.blood_bank_name }}</h5>
+                {% if donations %}
+                    <table class="table-custom">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Donor / Facility Details</th>
+                                <th>Blood Group</th>
+                                <th>Units</th>
+                                <th>Type / Destination</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for don in donations %}
+                            <tr>
+                                <td>{{ don.donation_date }}</td>
+                                <td>
+                                    {% if don.donation_type == 'Blood Bank Supply' %}
+                                        <div class="d-flex align-items-center gap-1.5">
+                                            <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-2 py-0.5 rounded-pill" style="font-size: 0.72rem;">
+                                                <i class="bi bi-box-arrow-up-right me-1"></i> Blood Bank Supply
+                                            </span>
+                                            <strong>{{ don.BLOOD_BANK.blood_bank_name|default:don.DONOR.USER.name }}</strong>
+                                        </div>
+                                    {% else %}
+                                        <span class="fw-semibold">{{ don.DONOR.USER.name }}</span>
+                                    {% endif %}
+                                </td>
+                                <td><span class="badge bg-danger rounded-pill">{{ don.blood_group }}</span></td>
+                                <td>
+                                    {% if don.donation_type == 'Blood Bank Supply' %}
+                                        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-2 py-1 rounded-pill fw-bold">
+                                            {{ don.display_units }}
+                                        </span>
+                                    {% else %}
+                                        {{ don.display_units }}
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if don.donation_type == 'Blood Bank Supply' %}
+                                        {% if don.HOSPITAL or don.BLOOD_REQUEST %}
+                                        <span class="badge bg-secondary-subtle text-secondary border px-2 py-0.5 rounded-pill" style="font-size: 0.75rem;">
+                                            <i class="bi bi-hospital me-1"></i> {{ don.HOSPITAL.hospital_name|default:don.BLOOD_REQUEST.HOSPITAL.hospital_name }} (REQ#{{ don.BLOOD_REQUEST.id }})
+                                        </span>
+                                        {% else %}
+                                        <span class="badge bg-warning-subtle text-warning-emphasis border px-2 py-0.5 rounded-pill" style="font-size: 0.75rem;">
+                                            Blood Bank Supply
+                                        </span>
+                                        {% endif %}
+                                    {% elif don.donation_type == 'Appointment Donation' %}
+                                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-0.5 rounded-pill" style="font-size: 0.75rem;">
+                                            <i class="bi bi-calendar-check me-1"></i> Appointment
+                                        </span>
+                                    {% elif don.donation_type == 'Voluntary Walk-in' %}
+                                        <span class="badge bg-info-subtle text-info border border-info-subtle px-2 py-0.5 rounded-pill" style="font-size: 0.75rem;">
+                                            <i class="bi bi-person-walking me-1"></i> Voluntary Walk-In
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-light text-dark border px-2 py-0.5 rounded-pill" style="font-size: 0.75rem;">
+                                            {{ don.donation_type|default:"Inventory Inflow" }}
+                                        </span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <p class="text-muted text-center py-4 mb-0">No donations or supply records registered yet.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- TAB 5: Transfusion Records -->
+        <div class="tab-panel" id="tab-panel-transfusions">
+            <h2 class="fw-bold mb-4">Transfusion Records</h2>
+            <div class="custom-card">
+                <h5 class="fw-bold mb-3">Completed Transfusions</h5>
+                {% if transfusions %}
+                    <table class="table-custom">
+                        <thead>
+                            <tr>
+                                <th>Transfusion Date</th>
+                                <th>Request ID</th>
+                                <th>Patient Name</th>
+                                <th>Quantity</th>
+                                <th>Staff Name</th>
+                                <th>Notes</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for tf in transfusions %}
+                            <tr>
+                                <td>{{ tf.transfusion_date }}</td>
+                                <td>REQ{{ tf.BLOOD_REQUEST.id }}</td>
+                                <td>{{ tf.BLOOD_REQUEST.patient_name|default:tf.BLOOD_REQUEST.PATIENT.name }}</td>
+                                <td>{{ tf.quantity }}</td>
+                                <td>{{ tf.staff_name }}</td>
+                                <td>{{ tf.clinical_notes }}</td>
+                                <td>
+                                    {% if tf.is_draft %}
+                                        <span class="badge bg-warning-subtle text-warning border px-2 py-0.5 rounded-pill fw-semibold">
+                                            <i class="bi bi-clock-history me-1"></i>Draft
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-success-subtle text-success border px-2 py-0.5 rounded-pill fw-semibold">
+                                            <i class="bi bi-check-circle me-1"></i>Completed
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if tf.can_return_to_bb %}
+                                        <form action="{% url 'bloodbank_home' %}" method="POST" class="d-inline" onsubmit="return confirm('Restore units back to blood bank inventory and remove transfusion record?');">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="action" value="return_unused_blood">
+                                            <input type="hidden" name="request_id" value="{{ tf.BLOOD_REQUEST.id }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger fw-semibold" style="border-radius: var(--border-radius-sm);">
+                                                <i class="bi bi-arrow-counterclockwise"></i> Return to Inventory
+                                            </button>
+                                        </form>
+                                    {% else %}
+                                        <span class="text-muted small">—</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <p class="text-muted text-center py-4 mb-0">No transfusions recorded in the system.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- TAB 6: Request History -->
+        <div class="tab-panel" id="tab-panel-history">
+            <h2 class="fw-bold mb-4">Blood Requests History</h2>
+            <div class="custom-card">
+                <h5 class="fw-bold mb-3">All Requests in System</h5>
+                {% if all_requests %}
+                    <table class="table-custom">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Patient Name</th>
+                                <th>Hospital & Location</th>
+                                <th>Blood Group</th>
+                                <th>Units</th>
+                                <th>Status</th>
+                                <th>Created At</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for req in all_requests %}
+                            <tr>
+                                <td><span class="fw-bold text-dark">REQ{{ req.id }}</span></td>
+                                <td>{{ req.patient_name }}</td>
+                                <td>
+                                    <div>{{ req.HOSPITAL.hospital_name }}</div>
+                                </td>
+                                <td><span class="badge bg-danger rounded-pill">{{ req.blood_group }}</span></td>
+                                <td>{{ req.units_required }}</td>
+                                <td>
+                                    <span class="badge-status {{ req.request_status|lower }}">{{ req.request_status }}</span>
+                                </td>
+                                <td>{{ req.created_at }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <p class="text-muted text-center py-4 mb-0">No blood request history available.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- TAB 7: Notifications -->
+        <div class="tab-panel" id="tab-panel-notifications">
+            <h2 class="fw-bold mb-4">Notifications</h2>
+            <div class="custom-card">
+                <h5 class="fw-bold mb-3">Real-time Notifications</h5>
+                {% if notifications %}
+                    <div class="notification-feed">
+                        {% for notif in notifications %}
+                            <div class="notification-item {% if notif.is_emergency %}emergency-request-alert{% endif %}">
+                                <div class="notification-icon-box {{ notif.class|default:'bg-red-light' }}">
+                                    <i class="bi {{ notif.icon|default:'bi-bell-fill' }}"></i>
+                                </div>
+                                <div class="notification-details">
+                                    <h6 {% if notif.is_emergency %}class="text-danger fw-bold"{% endif %}>{{ notif.title }}</h6>
+                                    <p>{{ notif.message }}</p>
+                                    <small>{{ notif.time }}</small>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty-state" style="text-align: center; padding: 3rem 1.5rem;">
+                        <i class="bi bi-bell-slash" style="font-size: 3rem; color: #d1d5db; margin-bottom: 1rem; display: block;"></i>
+                        <h6 style="font-size: 1rem; font-weight: 600; margin-bottom: 0.25rem;">No New Notifications</h6>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0;">You're all caught up!</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- TAB 8: Incoming Appointments -->
+        <div class="tab-panel" id="tab-panel-appointments">
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <div>
+                    <h2 class="fw-bold mb-1">Donor Appointments</h2>
+                    <p class="text-muted small mb-0">Review and confirm voluntary donor visitation slots.</p>
+                </div>
+                <span class="badge bg-danger px-3 py-2 fs-6 rounded-pill">
+                    {{ incoming_appointments|length }} Appointment(s)
+                </span>
+            </div>
+
+            <div class="custom-card p-0 overflow-hidden">
+                <div class="table-responsive">
+                    <table class="table-custom w-100 mb-0">
+                        <thead>
+                            <tr>
+                                <th>Donor Name</th>
+                                <th>Contact Details</th>
+                                <th>Appointment Date</th>
+                                <th>Time Slot</th>
+                                <th>Purpose / Notes</th>
+                                <th>Status</th>
+                                <th class="text-end" style="min-width: 220px;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for appt in incoming_appointments %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div style="width: 36px; height: 36px; border-radius: 50%; background: #fee2e2; color: #b91c1c; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.9rem;">
+                                            {{ appt.USER.name|slice:":1"|upper }}
+                                        </div>
+                                        <div>
+                                            <strong class="d-block text-dark">{{ appt.USER.name }}</strong>
+                                            <small class="text-muted">User ID: #{{ appt.USER.id }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div><i class="bi bi-telephone text-muted me-1"></i> {{ appt.USER.phone }}</div>
+                                    <small class="text-muted"><i class="bi bi-envelope text-muted me-1"></i> {{ appt.USER.email }}</small>
+                                </td>
+                                <td>
+                                    <strong class="text-dark">{{ appt.appointment_date }}</strong>
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-dark border">{{ appt.time_slot }}</span>
+                                </td>
+                                <td>
+                                    <div class="fw-medium text-dark">{{ appt.purpose }}</div>
+                                    {% if appt.notes %}
+                                    <small class="text-muted fst-italic">"{{ appt.notes }}"</small>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if appt.status == 'APPROVED' %}
+                                    <span class="status-badge approved">Confirmed</span>
+                                    {% elif appt.status == 'PENDING' %}
+                                    <span class="status-badge pending">Pending Confirmation</span>
+                                    {% elif appt.status == 'COMPLETED' or appt.status == 'DONATED' %}
+                                    <span class="status-badge completed"><i class="bi bi-heart-fill me-1 text-danger"></i> Donated</span>
+                                    {% elif appt.status == 'REJECTED' %}
+                                    <span class="status-badge rejected">Rejected</span>
+                                    {% elif appt.status == 'CANCELLED' %}
+                                    <span class="status-badge timed-out">Cancelled</span>
+                                    {% else %}
+                                    <span class="status-badge completed">{{ appt.status }}</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end">
+                                    {% if appt.status == 'PENDING' %}
+                                    <div class="d-inline-flex gap-2">
+                                        <form method="POST" action="{% url 'bloodbank_home' %}" class="d-inline" onsubmit="sessionStorage.setItem('bb_active_tab', 'appointments');">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="action" value="approve_appointment">
+                                            <input type="hidden" name="appointment_id" value="{{ appt.id }}">
+                                            <button type="submit" class="btn btn-sm btn-success fw-bold px-3 py-1.5" style="border-radius: 8px;">
+                                                <i class="bi bi-check-lg me-1"></i> Confirm
+                                            </button>
+                                        </form>
+                                        <form method="POST" action="{% url 'bloodbank_home' %}" class="d-inline" onsubmit="sessionStorage.setItem('bb_active_tab', 'appointments');">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="action" value="reject_appointment">
+                                            <input type="hidden" name="appointment_id" value="{{ appt.id }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger fw-semibold px-2 py-1.5" style="border-radius: 8px;" onclick="return confirm('Reject this appointment request?')">
+                                                <i class="bi bi-x-lg"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                    {% elif appt.status == 'APPROVED' %}
+                                    <form method="POST" action="{% url 'bloodbank_home' %}" class="d-inline-flex align-items-center justify-content-end gap-1.5" onsubmit="sessionStorage.setItem('bb_active_tab', 'appointments');">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="mark_appointment_donated">
+                                        <input type="hidden" name="appointment_id" value="{{ appt.id }}">
+                                        <div class="input-group input-group-sm" style="width: 145px;" title="Volume of blood donated in ml or units (1 unit = 350 ml)">
+                                            <input type="number" name="units_donated" class="form-control text-center fw-bold" value="350" min="1" max="750" step="any" required style="border-radius: 6px 0 0 6px;">
+                                            <select name="unit_type" class="form-select form-select-sm bg-light text-muted fw-semibold px-1" style="max-width: 60px; font-size: 0.75rem;">
+                                                <option value="ml" selected>ml</option>
+                                                <option value="unit">Units</option>
+                                            </select>
+                                            <span class="d-none">ml</span>
+                                        </div>
+                                        <button type="submit" class="btn btn-sm btn-primary fw-bold px-2.5 py-1.5 shadow-sm" style="border-radius: 6px; white-space: nowrap;">
+                                            <i class="bi bi-droplet-fill me-1"></i> Donated
+                                        </button>
+                                    </form>
+                                    {% elif appt.status == 'COMPLETED' or appt.status == 'DONATED' %}
+                                    <span class="badge bg-light text-success border border-success-subtle fw-semibold px-2.5 py-1.5" style="border-radius: 8px;">
+                                        <i class="bi bi-check2-all me-1 text-success"></i> Donation Recorded
+                                    </span>
+                                    {% else %}
+                                    <span class="text-muted small">&mdash;</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="7" class="text-center py-5 text-muted">
+                                    <i class="bi bi-calendar-x fs-2 d-block mb-2 text-secondary"></i>
+                                    No voluntary donor appointments requested yet.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+</div>
+
+<!-- Modal 1: Update Inventory -->
+<div class="modal fade" id="updateInventoryModal" tabindex="-1" aria-labelledby="updateInventoryModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: var(--border-radius-lg); border: none;">
+            <div class="modal-header border-bottom-0 pb-0" style="padding: 2rem 2rem 1rem 2rem;">
+                <h5 class="modal-title fw-bold" id="updateInventoryModalLabel" style="font-size: 1.35rem;">Update Stock Levels</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form action="{% url 'bloodbank_home' %}" method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="update_inventory">
+                <div class="modal-body" style="padding: 1rem 2rem 2rem 2rem;">
+                    <div class="p-2.5 mb-3 bg-light rounded-3 border d-flex align-items-center justify-content-between">
+                        <span class="small text-muted d-flex align-items-center gap-1">
+                            <span class="live-dot-pulse me-1"></span> Real-Time Timestamp:
+                        </span>
+                        <span class="small font-monospace fw-bold text-dark modal-live-clock">--:--:--</span>
+                    </div>
+                    <p class="text-muted small mb-4">Set the current available blood bag count for each blood group below:</p>
+                    <div class="row g-3">
+                        {% for bg, item in inventory.items %}
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold text-muted mb-1">{{ bg }} Stock</label>
+                            <input type="number" class="form-control" name="units_{{ bg }}" value="{{ item.units_available }}" min="0" step="any" required style="border-radius: var(--border-radius-md);">
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="modal-footer border-top-0 pt-0" style="padding: 0 2rem 2rem 2rem; gap: 0.5rem;">
+                    <button type="button" class="btn btn-light fw-semibold" data-bs-dismiss="modal" style="border-radius: var(--border-radius-md); padding: 0.65rem 1.5rem;">Cancel</button>
+                    <button type="submit" class="btn-theme" style="border-radius: var(--border-radius-md); padding: 0.65rem 1.5rem;">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal 2: Record Donation -->
+<div class="modal fade" id="recordDonationModal" tabindex="-1" aria-labelledby="recordDonationModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: var(--border-radius-lg); border: none;">
+            <div class="modal-header border-bottom-0 pb-0" style="padding: 2rem 2rem 1rem 2rem;">
+                <h5 class="modal-title fw-bold" id="recordDonationModalLabel" style="font-size: 1.35rem;">Record New Donation</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form action="{% url 'bloodbank_home' %}" method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="add_donation">
+                <div class="modal-body" style="padding: 1rem 2rem 2rem 2rem;">
+                    <div class="p-2.5 mb-3 bg-light rounded-3 border d-flex align-items-center justify-content-between">
+                        <span class="small text-muted d-flex align-items-center gap-1">
+                            <span class="live-dot-pulse me-1"></span> Donation Real-Time:
+                        </span>
+                        <span class="small font-monospace fw-bold text-dark modal-live-clock">--:--:--</span>
+                    </div>
+                    <div class="mb-3">
+                        <label for="donation_donor" class="form-label small fw-semibold text-muted">Select Donor</label>
+                        <select class="form-select" id="donation_donor" name="donor_id" required style="border-radius: var(--border-radius-md);">
+                            <option value="" disabled selected>Choose a donor...</option>
+                            {% for donor in donors %}
+                            <option value="{{ donor.id }}">{{ donor.USER.name }} ({{ donor.blood_group }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="donation_blood_group" class="form-label small fw-semibold text-muted">Blood Group</label>
+                        <select class="form-select" id="donation_blood_group" name="blood_group" required style="border-radius: var(--border-radius-md);">
+                            <option value="A+">A+</option>
+                            <option value="A-">A-</option>
+                            <option value="B+">B+</option>
+                            <option value="B-">B-</option>
+                            <option value="AB+">AB+</option>
+                            <option value="AB-">AB-</option>
+                            <option value="O+">O+</option>
+                            <option value="O-">O-</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="donation_units" class="form-label small fw-semibold text-muted">Units Donated</label>
+                        <div class="input-group">
+                            <input type="number" class="form-control" id="donation_units" name="units_donated" value="1" min="0.5" max="3" step="0.5" required style="border-radius: var(--border-radius-md) 0 0 var(--border-radius-md);">
+                            <span class="input-group-text bg-light text-muted fw-semibold" style="border-radius: 0 var(--border-radius-md) var(--border-radius-md) 0;">Units</span>
+                        </div>
+                        <input type="hidden" name="unit_type" value="unit">
+                        <small class="text-muted" style="font-size: 0.75rem;">Standard donation is 1 Unit (approx. 350 ml).</small>
+                    </div>
+                </div>
+                <div class="modal-footer border-top-0 pt-0" style="padding: 0 2rem 2rem 2rem; gap: 0.5rem;">
+                    <button type="button" class="btn btn-light fw-semibold" data-bs-dismiss="modal" style="border-radius: var(--border-radius-md); padding: 0.65rem 1.5rem;">Cancel</button>
+                    <button type="submit" class="btn-theme" style="border-radius: var(--border-radius-md); padding: 0.65rem 1.5rem;">Submit Record</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap Bundle JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    // Live Clock Engine for Blood Bank Portal
+    function updateRealTimeClock() {
+        const now = new Date();
+        
+        // Formatted Time (12-hour hh:mm:ss AM/PM)
+        const timeOptions = { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true };
+        const timeStr = now.toLocaleTimeString('en-US', timeOptions);
+        
+        // Formatted Date (e.g. Wed, 16 Sep 2026)
+        const dateOptions = { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' };
+        const dateStr = now.toLocaleDateString('en-US', dateOptions);
+
+        // Update Top Navbar Live Clock
+        const clockEl = document.getElementById('bb-realtime-clock');
+        if (clockEl) clockEl.innerText = timeStr;
+
+        const dateEl = document.getElementById('bb-realtime-date');
+        if (dateEl) dateEl.innerText = dateStr;
+
+        // Update Live Timestamps in Modals
+        document.querySelectorAll('.modal-live-clock').forEach(el => {
+            el.innerText = `${dateStr} · ${timeStr}`;
+        });
+    }
+
+    // Initialize immediately and tick continuously every second
+    updateRealTimeClock();
+    setInterval(updateRealTimeClock, 1000);
+
+    function switchTab(tabId) {
+        // Hide all panels
+        const panels = document.querySelectorAll('.tab-panel');
+        panels.forEach(panel => panel.classList.remove('active'));
+
+        // Deactivate all menu links
+        const links = document.querySelectorAll('.nav-item-link');
+        links.forEach(link => link.classList.remove('active'));
+
+        // Show target panel and link
+        const targetPanel = document.getElementById('tab-panel-' + tabId);
+        const targetLink = document.getElementById('tab-btn-' + tabId);
+
+        if (targetPanel) targetPanel.classList.add('active');
+        if (targetLink) targetLink.classList.add('active');
+
+        // Remove number of messages in notification bar when viewing notifications or appointments
+        if (tabId === 'notifications' || tabId === 'appointments') {
+            clearBloodBankNotificationBadges();
+        }
+    }
+
+    function clearBloodBankNotificationBadges() {
+        document.querySelectorAll('.notif-badge, #bb-topbar-notif-badge, #bb-sidebar-notif-count, .appt-badge, #bb-sidebar-appt-count').forEach(badge => {
+            badge.style.display = 'none';
+        });
+        const totalNotifs = parseInt('{{ notifications|length|default:0 }}', 10);
+        sessionStorage.setItem('bb_notifications_viewed_count', totalNotifs);
+        sessionStorage.setItem('bb_appointments_viewed', 'true');
+    }
+
+    function filterBBRequests(mode, btn) {
+        const allBtn = document.getElementById('bb-filter-all');
+        const lowBtn = document.getElementById('bb-filter-low');
+        if (allBtn) {
+            allBtn.classList.remove('active', 'btn-secondary');
+            allBtn.classList.add('btn-outline-secondary');
+        }
+        if (lowBtn) {
+            lowBtn.classList.remove('active', 'btn-danger');
+            lowBtn.classList.add('btn-outline-danger');
+        }
+        if (btn) {
+            btn.classList.add('active');
+            if (btn.id === 'bb-filter-low') {
+                btn.classList.remove('btn-outline-danger');
+                btn.classList.add('btn-danger', 'text-white');
+            } else {
+                btn.classList.remove('btn-outline-secondary');
+                btn.classList.add('btn-secondary', 'text-white');
+            }
+        }
+        const rows = document.querySelectorAll('.bb-req-row');
+        let visibleCount = 0;
+        rows.forEach(row => {
+            const isLow = row.getAttribute('data-is-low') === 'true';
+            if (mode === 'all') {
+                row.style.display = '';
+                visibleCount++;
+            } else if (mode === 'low') {
+                if (isLow) {
+                    row.style.display = '';
+                    visibleCount++;
+                } else {
+                    row.style.display = 'none';
+                }
+            }
+        });
+        const countLabel = document.getElementById('bb-requests-count-label');
+        if (countLabel) countLabel.innerText = visibleCount;
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const totalNotifs = parseInt('{{ notifications|length|default:0 }}', 10);
+        const viewedNotifs = parseInt(sessionStorage.getItem('bb_notifications_viewed_count') || '-1', 10);
+        const viewedAppts = sessionStorage.getItem('bb_appointments_viewed');
+        if ((viewedNotifs >= totalNotifs && totalNotifs > 0) || viewedAppts === 'true') {
+            clearBloodBankNotificationBadges();
+        }
+
+        // Auto switch tab if ?tab= is in URL query parameter or saved in sessionStorage
+        const urlParams = new URLSearchParams(window.location.search);
+        const tab = urlParams.get('tab') || sessionStorage.getItem('bb_active_tab');
+        if (tab) {
+            sessionStorage.removeItem('bb_active_tab');
+            switchTab(tab);
+        }
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,400 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LifeDrop | Register as Donor</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link href="{% static 'css/style.css' %}" rel="stylesheet">
+</head>
+
+<body>
+
+<!-- Header / Navbar -->
+<nav class="navbar lifedrop-navbar">
+    <div class="container-fluid d-flex justify-content-between align-items-center">
+        <a class="navbar-brand-custom" href="/">
+            <i class="bi bi-droplet-fill text-danger"></i> LIFEDROP
+        </a>
+        <div class="avatar-icon">
+            <i class="bi bi-person"></i>
+        </div>
+    </div>
+</nav>
+
+<div class="container registration-container">
+    <div class="row align-items-center g-5">
+        
+        <!-- Left Section -->
+        <div class="col-lg-5 hero-section">
+            <h1 class="hero-title">
+                Become a <br><span>Life Saver</span>
+            </h1>
+            
+            <p class="hero-desc">
+                Register as a donor and join a global network dedicated to ensuring no patient waits for life-saving blood. Your contribution helps save patient lives.
+            </p>
+            
+            <img src="{% static 'images/donor_isometric.png' %}" 
+                 class="hero-illustration img-fluid" 
+                 alt="Donor Illustration">
+                 
+            <div class="stat-card mt-4">
+                <div class="stat-icon">
+                    <i class="bi bi-people-fill"></i>
+                </div>
+                <div>
+                    <h5 class="mb-0 fw-bold text-danger">12k+</h5>
+                    <span class="stat-card-text">Active Donors in Your City</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Right Form Card Section -->
+        <div class="col-lg-7">
+            <div class="form-card">
+                
+                <div class="form-header">
+                    <div class="form-header-icon">
+                        <i class="bi bi-person-heart"></i>
+                    </div>
+                    <h2 class="form-header-title">Donor Registration</h2>
+                </div>
+
+                {% if messages %}
+                    <div class="alert-custom-container">
+                        {% for message in messages %}
+                            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <form method="POST">
+                    {% csrf_token %}
+
+                    <div class="row">
+                        <!-- Full Name -->
+                        <div class="col-md-6 field-wrapper">
+                            <label class="form-label-custom">Full Name</label>
+                            <div class="input-group-custom">
+                                <i class="bi bi-person prefix-icon"></i>
+                                <input type="text" 
+                                       class="form-control-custom" 
+                                       name="full_name" 
+                                       placeholder="Enter Full Name"
+                                       required>
+                            </div>
+                        </div>
+
+                        <!-- Date of Birth -->
+                        <div class="col-md-6 field-wrapper">
+                            <label class="form-label-custom">Date of Birth</label>
+                            <div class="input-group-custom">
+                                <i class="bi bi-calendar3 prefix-icon"></i>
+                                <input type="date" 
+                                       class="form-control-custom" 
+                                       id="dob"
+                                       name="dob" 
+                                       required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <!-- Blood Group -->
+                        <div class="col-md-6 field-wrapper">
+                            <label class="form-label-custom">Blood Group</label>
+                            <div class="input-group-custom">
+                                <i class="bi bi-droplet prefix-icon"></i>
+                                <select class="form-select-custom" name="blood_group" required>
+                                    <option value="">Select Blood Group</option>
+                                    <option>A+</option>
+                                    <option>A-</option>
+                                    <option>B+</option>
+                                    <option>B-</option>
+                                    <option>AB+</option>
+                                    <option>AB-</option>
+                                    <option>O+</option>
+                                    <option>O-</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Gender -->
+                        <div class="col-md-6 field-wrapper">
+                            <label class="form-label-custom">Gender</label>
+                            <div class="input-group-custom">
+                                <i class="bi bi-gender-ambiguous prefix-icon"></i>
+                                <select class="form-select-custom" name="gender" required>
+                                    <option value="">Select Gender</option>
+                                    <option>Male</option>
+                                    <option>Female</option>
+                                    <option>Other</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <!-- Phone Number -->
+                        <div class="col-md-6 field-wrapper">
+                            <label class="form-label-custom">Phone Number</label>
+                            <div class="input-group-custom">
+                                <i class="bi bi-telephone prefix-icon"></i>
+                                <input type="tel" 
+                                       class="form-control-custom" 
+                                       name="phone" 
+                                       placeholder="Enter 10-digit Phone Number"
+                                       pattern="[0-9]{10}"
+                                       title="Please enter a valid 10-digit phone number"
+                                       required>
+                            </div>
+                        </div>
+
+                        <!-- Email Address -->
+                        <div class="col-md-6 field-wrapper">
+                            <label class="form-label-custom">Email Address</label>
+                            <div class="input-group-custom">
+                                <i class="bi bi-envelope prefix-icon"></i>
+                                <input type="email" 
+                                       class="form-control-custom" 
+                                       name="email" 
+                                       placeholder="Enter Email Address"
+                                       required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Residential Address -->
+                    <div class="field-wrapper">
+                        <label class="form-label-custom">Residential Address</label>
+                        <div class="input-group-custom">
+                            <i class="bi bi-geo-alt prefix-icon" style="top: 0.95rem;"></i>
+                            <textarea class="form-control-custom" 
+                                      rows="3" 
+                                      name="address" 
+                                      placeholder="Enter Residential Address"
+                                      style="padding-left: 2.8rem !important;"
+                                      required></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Last Donation Date -->
+                    <div class="field-wrapper">
+                        <label class="form-label-custom">Last Donation Date <span class="text-muted fw-normal">(Leave empty if first time)</span></label>
+                        <div class="input-group-custom">
+                            <i class="bi bi-clock-history prefix-icon"></i>
+                             <input type="date" 
+                                    class="form-control-custom" 
+                                    id="last_donation"
+                                    name="last_donation">
+                        </div>
+                    </div>
+
+                    <!-- Username -->
+                    <div class="field-wrapper">
+                        <label class="form-label-custom">Username</label>
+                        <div class="input-group-custom">
+                            <i class="bi bi-person-badge prefix-icon"></i>
+                            <input type="text" 
+                                   class="form-control-custom" 
+                                   name="username" 
+                                   placeholder="Enter Username"
+                                   required>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <!-- Password -->
+                        <div class="col-md-6 field-wrapper">
+                            <label class="form-label-custom">Create Password</label>
+                            <div class="input-group-custom">
+                                <i class="bi bi-lock prefix-icon"></i>
+                                <input type="password" 
+                                       class="form-control-custom" 
+                                       id="password"
+                                       name="password" 
+                                       placeholder="Enter Password"
+                                       required
+                                       oncopy="return false;" 
+                                       onpaste="return false;" 
+                                       oncut="return false;" 
+                                       ondrop="return false;" 
+                                       autocomplete="new-password">
+                                <button type="button" class="eye-toggle-btn" onclick="togglePassword('password', 'eye-icon-1')">
+                                    <i class="bi bi-eye" id="eye-icon-1"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Confirm Password -->
+                        <div class="col-md-6 field-wrapper">
+                            <label class="form-label-custom">Confirm Password</label>
+                            <div class="input-group-custom">
+                                <i class="bi bi-lock prefix-icon"></i>
+                                <input type="password" 
+                                       class="form-control-custom" 
+                                       id="confirm_password"
+                                       name="confirm_password" 
+                                       placeholder="Confirm Password"
+                                       required
+                                       oncopy="return false;" 
+                                       onpaste="return false;" 
+                                       oncut="return false;" 
+                                       ondrop="return false;" 
+                                       autocomplete="new-password">
+                                <button type="button" class="eye-toggle-btn" onclick="togglePassword('confirm_password', 'eye-icon-2')">
+                                    <i class="bi bi-eye" id="eye-icon-2"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-lifedrop mt-3">
+                        <i class="bi bi-heart-fill me-1"></i> Register as Donor
+                    </button>
+
+                </form>
+
+                <div class="login-footer-text">
+                    Already have an account? <a href="{% url 'login' %}">Login</a>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Footer -->
+<footer class="lifedrop-footer">
+    <div class="container d-flex justify-content-between align-items-center">
+        <a class="footer-logo" href="/">
+            <i class="bi bi-droplet-fill text-danger"></i> LIFEDROP
+        </a>
+        <div>
+            © 2026 LifeDrop. All rights reserved.
+        </div>
+        <div>
+            <span class="me-3">Privacy</span>
+            <span>Terms</span>
+        </div>
+    </div>
+</footer>
+
+<!-- Bootstrap Bundle JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    function togglePassword(inputId, iconId) {
+        const passwordInput = document.getElementById(inputId);
+        const toggleIcon = document.getElementById(iconId);
+        if (passwordInput.type === "password") {
+            passwordInput.type = "text";
+            toggleIcon.classList.remove("bi-eye");
+            toggleIcon.classList.add("bi-eye-slash");
+        } else {
+            passwordInput.type = "password";
+            toggleIcon.classList.remove("bi-eye-slash");
+            toggleIcon.classList.add("bi-eye");
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const today = new Date();
+
+        // 1. Date of Birth Validation (Must be at least 18 and maximum 150 years old)
+        const dobInput = document.getElementById('dob');
+        if (dobInput) {
+            const eighteenYearsAgo = new Date(today.getFullYear() - 18, today.getMonth(), today.getDate());
+            const yyyy = eighteenYearsAgo.getFullYear();
+            const mm = String(eighteenYearsAgo.getMonth() + 1).padStart(2, '0');
+            const dd = String(eighteenYearsAgo.getDate()).padStart(2, '0');
+            dobInput.max = `${yyyy}-${mm}-${dd}`;
+
+            const oneFiftyYearsAgo = new Date(today.getFullYear() - 150, today.getMonth(), today.getDate());
+            const min_yyyy = oneFiftyYearsAgo.getFullYear();
+            const min_mm = String(oneFiftyYearsAgo.getMonth() + 1).padStart(2, '0');
+            const min_dd = String(oneFiftyYearsAgo.getDate()).padStart(2, '0');
+            dobInput.min = `${min_yyyy}-${min_mm}-${min_dd}`;
+        }
+
+        // 2. Last Donation Date Validation (Must be till today)
+        const lastDonationInput = document.getElementById('last_donation');
+        if (lastDonationInput) {
+            const yyyy = today.getFullYear();
+            const mm = String(today.getMonth() + 1).padStart(2, '0');
+            const dd = String(today.getDate()).padStart(2, '0');
+            lastDonationInput.max = `${yyyy}-${mm}-${dd}`;
+        }
+
+        // Prevent copy, cut, paste, drop on password fields with warning feedback
+        const pwdFields = [document.getElementById('password'), document.getElementById('confirm_password')].filter(Boolean);
+
+        function showNotice(input, message) {
+            const wrapper = input.closest('.field-wrapper') || input.parentElement;
+            let existing = wrapper.querySelector('.pwd-notice');
+            if (existing) existing.remove();
+
+            const notice = document.createElement('div');
+            notice.className = 'pwd-notice';
+            notice.innerHTML = `<i class="bi bi-shield-lock-fill"></i> ${message}`;
+            wrapper.appendChild(notice);
+
+            setTimeout(() => {
+                if (notice && notice.parentElement) {
+                    notice.style.transition = 'opacity 0.3s ease';
+                    notice.style.opacity = '0';
+                    setTimeout(() => notice.remove(), 300);
+                }
+            }, 2500);
+        }
+
+        pwdFields.forEach(function (input) {
+            ['copy', 'cut', 'paste', 'drop'].forEach(function (eventType) {
+                input.addEventListener(eventType, function (e) {
+                    e.preventDefault();
+                    if (eventType === 'paste') {
+                        showNotice(input, 'Pasting is disabled for password fields. Please type manually.');
+                    } else if (eventType === 'copy' || eventType === 'cut') {
+                        showNotice(input, 'Copying or cutting passwords is not allowed.');
+                    } else if (eventType === 'drop') {
+                        showNotice(input, 'Drag & drop is disabled for password fields.');
+                    }
+                });
+            });
+
+            input.addEventListener('keydown', function (e) {
+                const isCtrlOrMeta = e.ctrlKey || e.metaKey;
+                const key = e.key ? e.key.toLowerCase() : '';
+                if (isCtrlOrMeta && (key === 'v')) {
+                    e.preventDefault();
+                    showNotice(input, 'Pasting is disabled for password fields. Please type manually.');
+                } else if (isCtrlOrMeta && (key === 'c' || key === 'x')) {
+                    e.preventDefault();
+                    showNotice(input, 'Copying or cutting passwords is not allowed.');
+                } else if (e.shiftKey && e.key === 'Insert') {
+                    e.preventDefault();
+                    showNotice(input, 'Pasting is disabled for password fields. Please type manually.');
+                }
+            });
+
+            input.addEventListener('contextmenu', function (e) {
+                e.preventDefault();
+                showNotice(input, 'Right-click menu is disabled on password fields.');
+            });
+        });
+    });
+</script>
+
+</body>
+</html>

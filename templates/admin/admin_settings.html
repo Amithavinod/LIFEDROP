@@ -1,0 +1,117 @@
+{% extends 'admin/admin_base.html' %}
+{% load static %}
+
+{% block title %}LifeDrop | Administrator Settings{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+        <div class="admin-breadcrumb-tag">
+            <i class="bi bi-gear"></i> PREFERENCES & SECURITY
+        </div>
+        <h1 class="admin-page-title">Admin Account & System Settings</h1>
+        <p class="admin-page-desc">
+            Manage your administrative credentials, security parameters, and profile details.
+        </p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Admin Profile Card -->
+    <div class="col-12 col-lg-6">
+        <div class="admin-table-card p-4">
+            <h5 class="admin-table-title mb-1">Administrator Profile</h5>
+            <p class="text-muted small mb-4">Current authenticated administrator credentials.</p>
+
+            <form method="POST" action="{% url 'admin_settings' %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="update_profile">
+
+                <div class="mb-3">
+                    <label class="form-label small fw-bold text-muted">Admin Username</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light"><i class="bi bi-person-badge"></i></span>
+                        <input type="text" class="form-control" value="{{ admin_user.username }}" readonly disabled>
+                    </div>
+                    <small class="text-muted">Username is system-fixed for the central administrator account.</small>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label small fw-bold text-muted">Full Name</label>
+                    <input type="text" name="name" class="form-control" value="{{ admin_user_table.name|default:'System Administrator' }}" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label small fw-bold text-muted">Official Email Address</label>
+                    <input type="email" name="email" class="form-control" value="{{ admin_user.email }}" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label small fw-bold text-muted">Emergency Contact Phone</label>
+                    <input type="number" name="phone" class="form-control" value="{{ admin_user_table.phone|default:'9876543210' }}" required>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label small fw-bold text-muted">Administrative Designation</label>
+                    <input type="text" name="designation" class="form-control" value="{{ admin_record.designation|default:'Chief System Administrator' }}">
+                </div>
+
+                <button type="submit" class="btn btn-dark px-4" style="border-radius: 6px;">
+                    Save Profile Changes
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Security & Password Change Card -->
+    <div class="col-12 col-lg-6">
+        <div class="admin-table-card p-4">
+            <h5 class="admin-table-title mb-1">Update Admin Password</h5>
+            <p class="text-muted small mb-4">Ensure your administrative password remains strong and protected.</p>
+
+            <form method="POST" action="{% url 'admin_settings' %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="change_password">
+
+                <div class="mb-3">
+                    <label class="form-label small fw-bold text-muted">Current Password</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light"><i class="bi bi-lock"></i></span>
+                        <input type="password" name="current_password" class="form-control" placeholder="Enter current admin password" required>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label small fw-bold text-muted">New Password</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light"><i class="bi bi-key"></i></span>
+                        <input type="password" name="new_password" class="form-control" placeholder="Minimum 6 characters" required>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label small fw-bold text-muted">Confirm New Password</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light"><i class="bi bi-check2-circle"></i></span>
+                        <input type="password" name="confirm_password" class="form-control" placeholder="Re-type new password" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-danger px-4" style="border-radius: 6px;">
+                    Change Password
+                </button>
+            </form>
+
+            <div class="mt-4 p-3 bg-light rounded border">
+                <div class="d-flex align-items-center gap-2 mb-1">
+                    <i class="bi bi-shield-check text-success"></i>
+                    <strong class="small text-dark">Security Best Practices</strong>
+                </div>
+                <p class="text-muted small mb-0">
+                    Use a combination of uppercase letters, numbers, and symbols. Administrative access grants direct approval authorization over medical institutions and clinical records.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

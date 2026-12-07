@@ -1,0 +1,366 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LifeDrop | Save Lives, Donate Blood</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link href="{% static 'css/style.css' %}" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+    <!-- Header & Navbar -->
+    <nav class="navbar navbar-expand-lg lifedrop-navbar sticky-top">
+        <div class="container-fluid">
+            <a class="navbar-brand navbar-brand-custom" href="{% url 'index' %}">
+                <i class="bi bi-droplet-fill"></i> LIFEDROP
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav mx-auto">
+                    <li class="nav-item">
+                        <a class="nav-link fw-semibold text-dark px-3" href="#">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link fw-semibold text-dark px-3" href="#importance">Importance</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link fw-semibold text-dark px-3" href="#features">Features</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link fw-semibold text-dark px-3" href="#how-it-works">How It Works</a>
+                    </li>
+                </ul>
+                <div class="d-flex gap-2">
+                    <a href="{% url 'login' %}" class="btn btn-lifedrop-outline px-4 py-2">
+                        <i class="bi bi-box-arrow-in-right"></i> Login
+                    </a>
+                    <div class="dropdown">
+                        <button class="btn btn-lifedrop dropdown-toggle px-4 py-2" type="button" id="registerDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-person-plus-fill"></i> Register
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2" aria-labelledby="registerDropdown">
+                            <li><a class="dropdown-menu-item dropdown-item fw-medium py-2" href="{% url 'donor_registration' %}"><i class="bi bi-heart-fill text-danger me-2"></i> Register as Donor</a></li>
+                            <li><a class="dropdown-menu-item dropdown-item fw-medium py-2" href="{% url 'patient_registration' %}"><i class="bi bi-person-wheelchair text-primary me-2"></i> Register as Patient</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-menu-item dropdown-item fw-medium py-2" href="{% url 'hospital_registration' %}"><i class="bi bi-hospital text-info me-2"></i> Register Hospital</a></li>
+                            <li><a class="dropdown-menu-item dropdown-item fw-medium py-2" href="{% url 'bloodbank_registration' %}"><i class="bi bi-bank text-warning me-2"></i> Register Blood Bank</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="landing-hero d-flex align-items-center">
+        <div class="container">
+            <div class="row align-items-center">
+                <!-- Hero Text -->
+                <div class="col-lg-7 text-start animate-slideup">
+                    <span class="hero-tagline"><i class="bi bi-activity text-danger"></i> Be the reason for someone's heartbeat</span>
+                    <h1 class="landing-hero-title">Every Drop Counts.<br><span>Save a Life</span> Today.</h1>
+                    <p class="landing-hero-desc">
+                        Connect with local blood donors, request specific blood types from verified hospitals, and coordinate emergencies seamlessly. LifeDrop bridges the gap between donors and patients efficiently.
+                    </p>
+                    <div class="d-flex flex-wrap gap-3">
+                        <a href="{% url 'donor_registration' %}" class="btn btn-lifedrop px-4 py-3 fs-6 w-auto shadow-sm">
+                            <i class="bi bi-heart-fill"></i> Become a Donor
+                        </a>
+                        <a href="{% url 'patient_registration' %}" class="btn btn-lifedrop-outline px-4 py-3 fs-6 w-auto">
+                            <i class="bi bi-search"></i> Request Blood
+                        </a>
+                    </div>
+
+                    <!-- Stats Quick View -->
+                    <div class="hero-stats-row">
+                        <div class="hero-stat-box">
+                            <div class="hero-stat-number">24/7</div>
+                            <div class="hero-stat-label">Verified Requests</div>
+                        </div>
+                        <div class="hero-stat-box">
+                            <div class="hero-stat-number">1 Drop</div>
+                            <div class="hero-stat-label">Can Save 3 Lives</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hero Graphic (Custom CSS/SVG Drop) -->
+                <div class="col-lg-5 text-center d-none d-lg-block animate-float">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="100%" height="100%">
+                        <!-- Shadow ring -->
+                        <ellipse cx="250" cy="440" rx="120" ry="12" fill="rgba(0,0,0,0.04)" />
+                        <!-- Outer soft heart glow -->
+                        <path d="M250,110 C180,30 60,80 60,190 C60,310 250,420 250,420 C250,420 440,310 440,190 C440,80 320,30 250,110 Z" fill="rgba(179, 18, 23, 0.03)" />
+                        <!-- Droplet Path -->
+                        <path d="M250,90 C250,90 120,260 120,320 C120,391.8 178.2,450 250,450 C321.8,450 380,391.8 380,320 C380,260 250,90 250,90 Z" fill="url(#dropletGradient)" filter="drop-shadow(0 15px 30px rgba(179, 18, 23, 0.25))" />
+                        <!-- Droplet Inner highlight -->
+                        <path d="M165,300 C155,300 145,310 145,330 C145,370 185,410 225,415 C230,415 235,410 235,405 C235,400 230,395 225,395 C195,390 165,360 165,330 C165,315 155,300 165,300 Z" fill="#ffffff" opacity="0.3" />
+                        <!-- Heartbeat pulse overlay -->
+                        <path d="M 180,320 L 220,320 L 230,290 L 245,360 L 260,270 L 275,340 L 285,320 L 320,320" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity="0.85" />
+                        <!-- Tiny floating drops -->
+                        <circle cx="100" cy="150" r="10" fill="rgba(179, 18, 23, 0.08)" />
+                        <circle cx="400" cy="220" r="14" fill="rgba(179, 18, 23, 0.05)" />
+                        <circle cx="380" cy="110" r="8" fill="rgba(179, 18, 23, 0.08)" />
+
+                        <!-- Gradients definition -->
+                        <defs>
+                            <linearGradient id="dropletGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#ff3b42" />
+                                <stop offset="40%" stop-color="#b31217" />
+                                <stop offset="100%" stop-color="#800a0d" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Importance of Blood Donation Section -->
+    <section id="importance" class="section-padding">
+        <div class="container">
+            <div class="section-title-wrapper">
+                <span class="section-badge">Why it Matters</span>
+                <h2 class="section-title">The Power of Your Donation</h2>
+                <p class="section-desc">
+                    Every donation contributes significantly to saving patient lives. Blood cannot be manufactured synthetically; we depend entirely on voluntary, kindhearted donors.
+                </p>
+            </div>
+
+            <div class="row g-4">
+                <!-- Card 1: Save Lives -->
+                <div class="col-md-6">
+                    <div class="glass-card importance-card">
+                        <div class="card-icon-wrapper bg-red-soft">
+                            <i class="bi bi-heart-pulse-fill"></i>
+                        </div>
+                        <h3 class="card-title-custom">Save Up To 3 Lives</h3>
+                        <p class="card-desc-custom">
+                            Your donation is separated into red blood cells, platelets, and plasma. A single session can save victims of vehicle accidents, surgery patients, and individuals fighting leukemia or cancer.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Card 2: Health Benefits -->
+                <div class="col-md-6">
+                    <div class="glass-card importance-card">
+                        <div class="card-icon-wrapper bg-pink-soft">
+                            <i class="bi bi-shield-check"></i>
+                        </div>
+                        <h3 class="card-title-custom">Boost Your Health</h3>
+                        <p class="card-desc-custom">
+                            Donating stimulates the production of fresh, new red blood cells, which improves overall circulatory health. Plus, you receive a free mini-physical checkup including blood pressure, pulse, and hemoglobin analysis.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="section-padding section-bg-light">
+        <div class="container">
+            <div class="section-title-wrapper">
+                <span class="section-badge">Platform Highlights</span>
+                <h2 class="section-title">Ecosystem Key Features</h2>
+                <p class="section-desc">
+                    LifeDrop integrates four core user groups into a single fast-acting directory, making sure requests are met instantly and securely.
+                </p>
+            </div>
+
+            <div class="row g-4">
+                <!-- Feature 1: Donors -->
+                <div class="col-lg-3 col-md-6">
+                    <div class="glass-card feature-card donor-border">
+                        <span class="feature-tag">Donor Module</span>
+                        <h3 class="card-title-custom">Donate & Track</h3>
+                        <p class="card-desc-custom">Create a donor profile, check donation eligibility, and track your donation history.</p>
+                        <ul class="feature-bullet-list">
+                            <li><i class="bi bi-check-circle-fill"></i> Profile Verification</li>
+                            <li><i class="bi bi-check-circle-fill"></i> Eligibility Check</li>
+                            <li><i class="bi bi-check-circle-fill"></i> Donation History</li>
+                        </ul>
+                        <a href="{% url 'donor_registration' %}" class="btn-feature-link">
+                            Register now <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Feature 2: Patients -->
+                <div class="col-lg-3 col-md-6">
+                    <div class="glass-card feature-card patient-border">
+                        <span class="feature-tag">Patient Module</span>
+                        <h3 class="card-title-custom">Request Blood</h3>
+                        <p class="card-desc-custom">Create emergency or routine blood requests specifying hospital and prescription details.</p>
+                        <ul class="feature-bullet-list">
+                            <li><i class="bi bi-check-circle-fill"></i> Instant Requests</li>
+                            <li><i class="bi bi-check-circle-fill"></i> Upload Prescription</li>
+                            <li><i class="bi bi-check-circle-fill"></i> Track Request Status</li>
+                        </ul>
+                        <a href="{% url 'patient_registration' %}" class="btn-feature-link">
+                            Find donors <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Feature 3: Hospitals -->
+                <div class="col-lg-3 col-md-6">
+                    <div class="glass-card feature-card hospital-border">
+                        <span class="feature-tag">Hospital Module</span>
+                        <h3 class="card-title-custom">Verify & Manage</h3>
+                        <p class="card-desc-custom">Supervise patient requests, verify prescriptions, and record transfusion details.</p>
+                        <ul class="feature-bullet-list">
+                            <li><i class="bi bi-check-circle-fill"></i> Hospital Dashboard</li>
+                            <li><i class="bi bi-check-circle-fill"></i> Request Auditing</li>
+                            <li><i class="bi bi-check-circle-fill"></i> Record Transfusions</li>
+                        </ul>
+                        <a href="{% url 'hospital_registration' %}" class="btn-feature-link">
+                            Partner with us <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Feature 4: Blood Banks -->
+                <div class="col-lg-3 col-md-6">
+                    <div class="glass-card feature-card bloodbank-border">
+                        <span class="feature-tag">Blood Bank Module</span>
+                        <h3 class="card-title-custom">Inventory Control</h3>
+                        <p class="card-desc-custom">Organize central blood inventories, manage stock levels, and supply blood to hospitals.</p>
+                        <ul class="feature-bullet-list">
+                            <li><i class="bi bi-check-circle-fill"></i> Stock Operations</li>
+                            <li><i class="bi bi-check-circle-fill"></i> Inventory Updates</li>
+                            <li><i class="bi bi-check-circle-fill"></i> Supply Blood Requests</li>
+                        </ul>
+                        <a href="{% url 'bloodbank_registration' %}" class="btn-feature-link">
+                            Register Center <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section id="how-it-works" class="section-padding">
+        <div class="container">
+            <div class="section-title-wrapper">
+                <span class="section-badge">Simplifying Logistics</span>
+                <h2 class="section-title">How LifeDrop Works</h2>
+                <p class="section-desc">
+                    Getting blood to the right patient at the right time takes four clear steps.
+                </p>
+            </div>
+
+            <div class="timeline-row">
+                <!-- Step 1 -->
+                <div class="timeline-step animate-slideup">
+                    <div class="timeline-number-wrapper">1</div>
+                    <div class="timeline-step-text">
+                        <h4 class="timeline-step-title">Quick Signup</h4>
+                        <p class="timeline-step-desc">Register as a Donor or Patient, or enroll your Hospital / Blood Bank.</p>
+                    </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="timeline-step animate-slideup" style="animation-delay: 0.15s;">
+                    <div class="timeline-number-wrapper">2</div>
+                    <div class="timeline-step-text">
+                        <h4 class="timeline-step-title">Blood Request</h4>
+                        <p class="timeline-step-desc">Submit requests by entering hospital details and uploading prescription details.</p>
+                    </div>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="timeline-step animate-slideup" style="animation-delay: 0.3s;">
+                    <div class="timeline-number-wrapper">3</div>
+                    <div class="timeline-step-text">
+                        <h4 class="timeline-step-title">Verification</h4>
+                        <p class="timeline-step-desc">Hospitals verify patient prescription details and publish approved requests.</p>
+                    </div>
+                </div>
+
+                <!-- Step 4 -->
+                <div class="timeline-step animate-slideup" style="animation-delay: 0.45s;">
+                    <div class="timeline-number-wrapper">4</div>
+                    <div class="timeline-step-text">
+                        <h4 class="timeline-step-title">Supply & Save</h4>
+                        <p class="timeline-step-desc">Donors accept requests or Blood Banks supply inventory to save lives.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Call to Action Banner -->
+    <section class="container mb-5">
+        <div class="cta-banner-wrapper">
+            <h2 class="cta-title">Ready to Save Lives?</h2>
+            <p class="cta-desc">
+                Whether you want to donate blood or are representing a hospital seeking partners, join LifeDrop today and become part of our lifelines.
+            </p>
+            <div class="cta-buttons">
+                <a href="{% url 'donor_registration' %}" class="btn-cta-white text-decoration-none">Join as Donor</a>
+                <a href="{% url 'login' %}" class="btn-cta-outline text-decoration-none">Access Portal</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="lifedrop-footer py-5 mt-5">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-lg-4 col-md-12">
+                    <a href="{% url 'index' %}" class="footer-logo mb-3 fs-4">
+                        <i class="bi bi-droplet-fill"></i> LIFEDROP
+                    </a>
+                    <p class="text-muted pe-lg-4">
+                        LifeDrop is a localized web platform built to connect blood donors, patients, hospitals, and blood banks for swift and secure emergency response.
+                    </p>
+                    <p class="mb-0 text-muted">&copy; 2026 LifeDrop. All rights reserved.</p>
+                </div>
+
+                <div class="col-lg-2 col-md-4 footer-links-col">
+                    <h6>Quick Links</h6>
+                    <ul class="footer-links-list">
+                        <li><a href="#">Home</a></li>
+                        <li><a href="#importance">Importance</a></li>
+                        <li><a href="#features">Key Features</a></li>
+                        <li><a href="#how-it-works">How It Works</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-3 col-md-4 footer-links-col">
+                    <h6>Ecosystem portals</h6>
+                    <ul class="footer-links-list">
+                        <li><a href="{% url 'donor_registration' %}">Donor Registration</a></li>
+                        <li><a href="{% url 'patient_registration' %}">Patient Registration</a></li>
+                        <li><a href="{% url 'hospital_registration' %}">Hospital Registration</a></li>
+                        <li><a href="{% url 'bloodbank_registration' %}">Blood Bank Registration</a></li>
+                        <li><a href="{% url 'login' %}">User Login Page</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-3 col-md-4">
+                    <h6>Get In Touch</h6>
+                    <div class="helpline-box mb-3 mt-2">
+                        <p class="mb-1 text-muted fs-7 font-weight-semibold uppercase">Emergency Contact</p>
+                        <a href="tel:108" class="text-danger fw-bold fs-5 text-decoration-none"><i class="bi bi-telephone-fill"></i> Helpline: 108</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

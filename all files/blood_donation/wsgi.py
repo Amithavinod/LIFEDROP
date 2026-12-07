@@ -1,0 +1,24 @@
+"""
+WSGI config for blood_donation project.
+
+It exposes the WSGI callable as a module-level variable named ``application``.
+
+For more information on this file, see
+https://docs.djangoproject.com/en/5.2/howto/deployment/wsgi/
+"""
+
+import os
+import sys
+from pathlib import Path
+
+# Add 'all files' folder to system path dynamically
+all_files_path = Path(__file__).resolve().parent.parent
+if str(all_files_path) not in sys.path:
+    sys.path.insert(0, str(all_files_path))
+
+from django.core.wsgi import get_wsgi_application
+
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'blood_donation.settings')
+
+application = get_wsgi_application()
+
